@@ -8,9 +8,7 @@
 <title>Gestor de Equipo · Fútbol Sala</title>
 </head>
 <body>
-<meta charset="utf-8">
 <style>
-/* ===== Reset ===== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -19,7 +17,6 @@ a{color:inherit}
 img{display:block;max-width:100%}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 
-/* ===== Tokens ===== */
 :root{
   --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --font-num:ui-monospace,"Cascadia Mono","Segoe UI Mono","Consolas",monospace;
@@ -70,7 +67,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-ui);line-heig
   -webkit-font-smoothing:antialiased;font-feature-settings:"cv02","cv03","ss01";}
 .num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
 
-/* ===== App shell ===== */
+/* App shell */
 #app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
 .sidebar{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);
   display:flex;flex-direction:column;padding:20px 14px;gap:6px;z-index:20}
@@ -94,11 +91,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-ui);line-heig
 .side-foot{margin-top:auto;padding:10px 8px 0;border-top:1px solid var(--line-2);display:flex;flex-direction:column;gap:8px}
 .side-foot small{color:var(--text-faint);font-size:11px;padding:0 4px}
 
-/* ===== Main ===== */
 main{min-width:0;display:flex;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 82%, transparent);
   backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 26px;
-  display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .topbar h1{font-size:20px;font-weight:800;letter-spacing:-.4px;margin-right:auto}
 .record-chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
@@ -111,10 +107,43 @@ main{min-width:0;display:flex;flex-direction:column}
 .iconbtn svg{width:18px;height:18px;stroke-width:2}
 .content{padding:26px;max-width:1180px;width:100%;margin:0 auto;flex:1}
 
+/* Role badge in topbar */
+.role-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border:1px solid transparent}
+.role-badge.admin{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.role-badge.viewer{background:var(--surface);color:var(--text-dim);border:1px solid var(--line)}
+.role-badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.auth-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.auth-controls .who{font-size:12.5px;color:var(--text-dim);font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Admin-only elements hidden for non-admins */
+body:not(.is-admin) .admin-only{display:none !important}
+
+/* Boot overlay */
+#boot{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:400;transition:opacity .3s}
+#boot.gone{opacity:0;pointer-events:none}
+.spinner{width:44px;height:44px;border-radius:50%;border:3px solid var(--surface-3);border-top-color:var(--accent);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#boot .msg{color:var(--text-dim);font-size:13px;margin-top:14px;text-align:center;max-width:320px;padding:0 20px}
+
+/* Setup screen */
+.setup-screen{max-width:640px;margin:60px auto;padding:32px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow)}
+.setup-screen h1{font-size:22px;font-weight:800;letter-spacing:-.4px;margin-bottom:12px}
+.setup-screen p{color:var(--text-dim);font-size:14px;margin-bottom:14px;line-height:1.55}
+.setup-screen code{background:var(--surface-3);padding:2px 7px;border-radius:6px;font-family:var(--font-num);font-size:12.5px}
+.setup-screen ol{padding-left:22px;color:var(--text-dim);font-size:14px;line-height:1.7}
+.setup-screen ol b{color:var(--text)}
+
+/* Realtime pulse indicator */
+.rt-pulse{width:8px;height:8px;border-radius:50%;background:var(--win);box-shadow:0 0 0 0 var(--win);animation:pulse 2s infinite}
+.rt-pulse.off{background:var(--text-faint);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--win) 60%, transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
 /* Buttons */
 .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:11px;font-weight:700;
   font-size:14px;background:var(--surface);border:1px solid var(--line);color:var(--text);transition:.14s;white-space:nowrap}
 .btn:hover{border-color:var(--accent-line)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 .btn svg{width:17px;height:17px;stroke-width:2.2}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:0 8px 18px -8px var(--accent-line)}
 .btn.primary:hover{filter:brightness(1.06)}
@@ -162,7 +191,6 @@ main{min-width:0;display:flex;flex-direction:column}
 .pill.win{background:var(--win)} .pill.draw{background:var(--draw)} .pill.loss{background:var(--loss)}
 .pill.none{background:var(--surface-3);color:var(--text-faint)}
 
-/* Next / last match blocks */
 .mini{display:flex;flex-direction:column;gap:3px}
 .mini .lbl{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint)}
 .mini .big{font-size:16px;font-weight:800}
@@ -224,6 +252,8 @@ tr.own .teamcell .mini-crest{background:var(--accent);color:var(--accent-ink)}
 .match{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;
   border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);transition:.14s}
 .match:hover{border-color:var(--accent-line)}
+.match.clickable{cursor:pointer}
+.match:not(.clickable):hover{border-color:var(--line)}
 .match .jd{display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;flex:none;
   background:var(--surface-2);border-radius:10px;padding:7px 4px}
 .match .jd .j{font-family:var(--font-num);font-size:18px;font-weight:800;line-height:1}
@@ -239,7 +269,7 @@ tr.own .teamcell .mini-crest{background:var(--accent);color:var(--accent-ink)}
 .scorebox .sc.loss{background:var(--loss-soft);color:var(--loss);border-color:transparent}
 .scorebox .sc.fixture{font-size:13px;font-weight:700;color:var(--text-dim)}
 
-/* Bars (stats) */
+/* Bars */
 .bar-row{display:grid;grid-template-columns:26px 1fr 42px;gap:12px;align-items:center;padding:8px 0}
 .bar-row .rk{font-family:var(--font-num);font-weight:800;color:var(--text-faint);text-align:center;font-size:13px}
 .bar-row .who{min-width:0}
@@ -249,15 +279,14 @@ tr.own .teamcell .mini-crest{background:var(--accent);color:var(--accent-ink)}
 .bar-row .val{font-family:var(--font-num);font-weight:800;text-align:right;font-size:15px}
 .rk.gold{color:#E0A61A} .rk.silver{color:#9AA7B9} .rk.bronze{color:#C77B3B}
 
-/* Empty state */
 .empty{text-align:center;padding:44px 20px;color:var(--text-faint)}
 .empty svg{width:40px;height:40px;stroke-width:1.6;margin-bottom:12px;opacity:.7}
 .empty b{display:block;color:var(--text-dim);font-size:15px;margin-bottom:4px}
 .empty p{font-size:13px;max-width:340px;margin:0 auto 16px}
 
-/* Banner */
 .banner{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:12px;margin-bottom:20px;
-  background:var(--draw-soft);color:var(--draw);font-size:13px;font-weight:600}
+  background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600}
+.banner.warn{background:var(--draw-soft);color:var(--draw)}
 .banner .spacer{margin-left:auto}
 .banner svg{flex:none}
 .banner button{font-weight:800;text-decoration:underline;color:inherit}
@@ -268,14 +297,14 @@ tr.own .teamcell .mini-crest{background:var(--accent);color:var(--accent-ink)}
 .modal{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);width:100%;max-width:560px;
   box-shadow:var(--shadow-lg);animation:pop .18s ease;margin:auto}
 .modal.wide{max-width:680px}
+.modal.narrow{max-width:420px}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
 .modal-head{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
 .modal-head h3{font-size:17px;font-weight:800;letter-spacing:-.2px}
 .modal-body{padding:20px;display:flex;flex-direction:column;gap:16px;max-height:70vh;overflow-y:auto}
-.modal-foot{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--line);justify-content:flex-end}
+.modal-foot{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}
 .modal-foot .spacer{margin-right:auto}
 
-/* Forms */
 .frow{display:grid;gap:14px}
 .frow.c2{grid-template-columns:1fr 1fr}
 .frow.c3{grid-template-columns:1fr 1fr 1fr}
@@ -302,6 +331,11 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:
 .avatar-pick .prev img{width:100%;height:100%;object-fit:cover}
 .avatar-pick .prev span{font-family:var(--font-num);font-size:24px;font-weight:800;color:var(--text-faint)}
 
+/* Tabs (auth modal) */
+.tabs{display:flex;gap:4px;padding:4px;background:var(--surface-2);border-radius:11px;margin-bottom:4px}
+.tabs button{flex:1;padding:8px 12px;border-radius:8px;font-size:13.5px;font-weight:700;color:var(--text-dim)}
+.tabs button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+
 /* Player detail */
 .pd-head{display:flex;gap:16px;align-items:center}
 .pd-head .ph{width:88px;height:88px;border-radius:16px;overflow:hidden;background:var(--surface-3);flex:none;display:grid;place-items:center}
@@ -313,13 +347,23 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:
 .pd-cell .v{font-size:18px;font-weight:800;font-family:var(--font-num);margin-top:3px}
 .pd-cell .v.txt{font-family:var(--font-ui);font-size:15px}
 
-/* Toast */
+/* Changelog list */
+.log-list{display:flex;flex-direction:column;gap:6px;max-height:400px;overflow-y:auto;padding-right:6px}
+.log-item{display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-size:13px}
+.log-item .when{color:var(--text-faint);font-size:11.5px;font-family:var(--font-num);flex:none;width:120px}
+.log-item .what{color:var(--text)}
+.log-item .who{color:var(--text-dim);font-size:11.5px;margin-left:auto}
+.log-item .act{display:inline-block;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:800;letter-spacing:.04em;margin-right:6px}
+.log-item .act.insert{background:var(--win-soft);color:var(--win)}
+.log-item .act.update{background:var(--accent-soft);color:var(--accent)}
+.log-item .act.delete{background:var(--loss-soft);color:var(--loss)}
+
 #toast-root{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
 .toast{background:var(--text);color:var(--bg);padding:10px 18px;border-radius:11px;font-size:13.5px;font-weight:700;
-  box-shadow:var(--shadow-lg);animation:pop .18s ease}
+  box-shadow:var(--shadow-lg);animation:pop .18s ease;max-width:90vw;text-align:center}
 .toast.ok{background:var(--win);color:#fff}
+.toast.err{background:var(--loss);color:#fff}
 
-/* Mobile */
 .mobrand{display:none}
 @media(max-width:860px){
   #app{grid-template-columns:1fr}
@@ -334,20 +378,24 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:
   .nav button .lbl-full{display:none}
   .nav button .lbl-short{display:inline}
   main{padding-bottom:74px}
-  .topbar{padding:12px 16px}.content{padding:16px}
+  .topbar{padding:12px 16px;gap:8px}.content{padding:16px}
   .mobrand{display:flex;align-items:center;gap:9px;margin-right:auto}
   .mobrand .crest{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;overflow:hidden;
     background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 62%, #000 8%));color:var(--accent-ink);font-weight:900;font-size:14px}
   .mobrand .crest img{width:100%;height:100%;object-fit:cover}
-  .mobrand b{font-size:16px;font-weight:800;letter-spacing:-.3px}
+  .mobrand b{font-size:15px;font-weight:800;letter-spacing:-.3px}
   .topbar h1{display:none}
+  .topbar .record-chips{width:100%;order:5}
+  .auth-controls .who{display:none}
   .g-stats{grid-template-columns:repeat(2,1fr)}
   .hero .divider{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
-<div id="app">
+<div id="boot"><div><div class="spinner"></div><div class="msg">Cargando datos del equipo...</div></div></div>
+
+<div id="app" style="display:none">
   <aside class="sidebar">
     <div class="brand">
       <div class="crest" id="brand-crest">FS</div>
@@ -356,7 +404,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:
     <nav class="nav" id="nav"></nav>
     <div class="side-foot">
       <button class="btn ghost sm" data-act="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Exportar copia</button>
-      <small>Gestor de Equipo · v1.0<br>Datos guardados en tu dispositivo</small>
+      <small>Gestor de Equipo · v2.0 · Supabase<br><span id="rt-ind"><span class="rt-pulse off"></span> Sin conexión</span></small>
     </div>
   </aside>
   <main>
@@ -364,6 +412,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:
       <div class="mobrand"><div class="crest" id="mob-crest">FS</div><b id="mob-name">Mi Equipo</b></div>
       <h1 id="page-title">Panel</h1>
       <div class="record-chips" id="topchips"></div>
+      <div class="auth-controls" id="auth-controls"></div>
       <button class="iconbtn" data-act="theme" title="Cambiar tema">
         <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
@@ -374,25 +423,60 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:
 <div id="modal-root"></div>
 <div id="toast-root"></div>
 
-<script>
+<script type="module">
 "use strict";
-(function(){
-const KEY="futsalManager.v1", TKEY="futsalManager.theme";
-const POSITIONS=["Portero","Cierre","Ala","Ala-Cierre","Ala-Pívot","Pívot","Universal"];
-const COMPS=["Liga","Copa","Torneo","Amistoso"];
-const FEET=["Diestro","Zurdo","Ambidiestro"];
-const CAT_IN=["Cuota","Patrocinio","Donación","Otros"];
-const CAT_OUT=["Equipación","Material","Arbitraje","Inscripción","Alquiler pista","Sanción","Desplazamiento","Otros"];
-const money=n=>num(n).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-const $=(s,r=document)=>r.querySelector(s);
-const uid=()=>Math.random().toString(36).slice(2,9);
-const esc=s=>(s==null?"":String(s)).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const num=v=>{const n=Number(v);return isNaN(n)?0:n;};
-const todayISO=()=>new Date().toISOString().slice(0,10);
-const initials=n=>(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
 
-/* ---------- Icons ---------- */
-const IC={
+/* ============================================================
+   CONFIG — pega aquí tus dos claves de Supabase (paso 4 del setup)
+   ============================================================ */
+const SUPABASE_URL      = "https://lqqgerbgsdtrahxpsphz.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxcWdlcmJnc2R0cmFoeHBzcGh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczMDk0OTgsImV4cCI6MjEwMjg4NTQ5OH0.ECxNxZU1b3dE_-r5S3PyfydqWAhcLCPQ5fnWsm0gpnw";
+/* ============================================================ */
+
+const isConfigured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 40;
+
+if (!isConfigured) {
+  document.getElementById("boot").innerHTML = `
+    <div class="setup-screen">
+      <h1>⚙️ Falta configurar Supabase</h1>
+      <p>La app está lista pero necesita conectarse a tu proyecto de Supabase para funcionar.</p>
+      <ol>
+        <li>Abre el archivo <b><code>SETUP-SUPABASE.md</code></b> (está junto a este HTML) y sigue los pasos.</li>
+        <li>Cuando tengas tus dos claves (<code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code>), <b>pégalas al principio del &lt;script&gt;</b> en este <code>index.html</code>.</li>
+        <li>Guarda, <b>sube el cambio a GitHub</b> y recarga la web.</li>
+      </ol>
+      <p style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><b>Nota:</b> mientras tanto la app no puede cargar datos. En cuanto rellenes las claves funcionará todo — auth, admin gating, realtime — sin más cambios.</p>
+    </div>`;
+  throw new Error("Supabase not configured");
+}
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+window.__sb = sb;
+
+/* ============================================================
+   Constantes y helpers básicos
+   ============================================================ */
+const TKEY = "futsalManager.theme";
+const POSITIONS = ["Portero","Cierre","Ala","Ala-Cierre","Ala-Pívot","Pívot","Universal"];
+const COMPS = ["Liga","Copa","Torneo","Amistoso"];
+const FEET = ["Diestro","Zurdo","Ambidiestro"];
+const CAT_IN = ["Cuota","Patrocinio","Donación","Otros"];
+const CAT_OUT = ["Equipación","Material","Arbitraje","Inscripción","Alquiler pista","Sanción","Desplazamiento","Otros"];
+const money = n => num(n).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}) + " €";
+const $ = (s,r=document) => r.querySelector(s);
+const esc = s => (s==null ? "" : String(s)).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => { const n = Number(v); return isNaN(n) ? 0 : n; };
+const todayISO = () => new Date().toISOString().slice(0,10);
+const initials = n => (n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
+const genId = () => (crypto.randomUUID ? crypto.randomUUID() : "id-"+Math.random().toString(36).slice(2)+Date.now().toString(36));
+
+/* ============================================================
+   Iconos
+   ============================================================ */
+const IC = {
  panel:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
  plantilla:'<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>',
  partidos:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3.5 2.5-1.3 4.1h-4.4L8.5 9.5z"/>',
@@ -408,197 +492,344 @@ const IC={
  finanzas:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 3H6a2 2 0 00-2 2"/><circle cx="16.5" cy="13" r="1.4"/>',
  check:'<path d="M20 6L9 17l-5-5"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
- ball:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3.5 2.5-1.3 4.1h-4.4L8.5 9.5z"/>'
+ ball:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3.5 2.5-1.3 4.1h-4.4L8.5 9.5z"/>',
+ user:'<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+ logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>'
 };
-const icon=(n,cls="")=>`<svg class="${cls}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${IC[n]||""}</svg>`;
+const icon = (n, cls="") => `<svg class="${cls}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${IC[n]||""}</svg>`;
 
-const NAV=[["panel","Panel","panel","Panel"],["plantilla","Plantilla","plantilla","Plantilla"],["partidos","Partidos","partidos","Partidos"],
-  ["clasificacion","Clasificación","clasificacion","Liga"],["estadisticas","Estadísticas","estadisticas","Stats"],
-  ["finanzas","Finanzas","finanzas","Finanzas"],["ajustes","Ajustes","ajustes","Ajustes"]];
+const NAV = [
+  ["panel","Panel","panel","Panel"],
+  ["plantilla","Plantilla","plantilla","Plantilla"],
+  ["partidos","Partidos","partidos","Partidos"],
+  ["clasificacion","Clasificación","clasificacion","Liga"],
+  ["estadisticas","Estadísticas","estadisticas","Stats"],
+  ["finanzas","Finanzas","finanzas","Finanzas"],
+  ["ajustes","Ajustes","ajustes","Ajustes"]
+];
 
-/* ---------- Seed ---------- */
-function seed(){
-  const p=(name,nick,number,position,rating,foot)=>({id:uid(),name,nick,number,position,rating,foot,birth:"",height:"",joined:"",photo:"",notes:"",captain:false,fee:60});
-  const P={
-    iker:p("Iker Nevado","",1,"Portero",82,"Diestro"),
-    sergio:p("Sergio Muros","Muri",4,"Cierre",79,"Diestro"),
-    dani:p("Dani Vega","",7,"Ala",85,"Zurdo"),
-    marco:p("Marco Ríos","",10,"Ala",84,"Diestro"),
-    bruno:p("Bruno Salas","Búfalo",9,"Pívot",88,"Diestro"),
-    alex:p("Álex Prieto","",11,"Universal",80,"Zurdo"),
-  };
-  P.bruno.captain=true;
-  const ids=Object.values(P).map(x=>x.id);
-  const [iker,sergio,dani,marco,bruno,alex]=ids;
-  const m=(jornada,competition,date,venue,opponent,gf,ga,scorers,mvp,notes)=>({id:uid(),jornada,competition,date,venue,opponent,gf,ga,scorers,cards:[],mvp,lineup:ids.slice(),notes:notes||""});
-  return {
-    settings:{teamName:"Atlético Parquet FS",shortName:"ATP",logo:"",league:"Liga Local de Fútbol Sala",season:"2025–2026",isSample:true},
-    players:Object.values(P),
-    matches:[
-      m(1,"Liga","2025-09-20","home","Bar Manolo FC",5,2,[{playerId:bruno,goals:2,assists:0},{playerId:dani,goals:2,assists:1},{playerId:marco,goals:1,assists:0},{playerId:alex,goals:0,assists:2}],bruno,"Buen arranque de liga."),
-      m(2,"Liga","2025-09-27","away","Deportivo Chapas",3,3,[{playerId:marco,goals:2,assists:0},{playerId:bruno,goals:1,assists:1},{playerId:dani,goals:0,assists:1}],marco,"Empate luchado a domicilio."),
-      m(3,"Liga","2025-10-04","home","Los Amigos FS",4,1,[{playerId:dani,goals:2,assists:1},{playerId:alex,goals:1,assists:0},{playerId:bruno,goals:1,assists:1}],dani,""),
-      {id:uid(),jornada:4,competition:"Liga",date:"2026-08-15",venue:"away",opponent:"Racing Tapas",gf:"",ga:"",scorers:[],cards:[],mvp:"",lineup:[],notes:"Próxima jornada."}
-    ],
-    leagueResults:[
-      {id:uid(),jornada:1,home:"Deportivo Chapas",away:"Los Amigos FS",hs:2,as:2},
-      {id:uid(),jornada:1,home:"Racing Tapas",away:"Bar Manolo FC",hs:1,as:3},
-      {id:uid(),jornada:2,home:"Bar Manolo FC",away:"Los Amigos FS",hs:2,as:4},
-      {id:uid(),jornada:3,home:"Deportivo Chapas",away:"Racing Tapas",hs:5,as:2},
-    ],
-    finance:{transactions:[
-      {id:uid(),date:"2025-09-05",type:"expense",category:"Inscripción",concept:"Inscripción del equipo a la liga",amount:250,playerId:""},
-      {id:uid(),date:"2025-09-10",type:"expense",category:"Equipación",concept:"Juego de camisetas y pantalones",amount:540,playerId:""},
-      {id:uid(),date:"2025-09-12",type:"expense",category:"Material",concept:"Balones y petos de entreno",amount:45,playerId:""},
-      {id:uid(),date:"2025-10-05",type:"expense",category:"Arbitraje",concept:"Arbitrajes jornadas 1 a 3",amount:60,playerId:""},
-      {id:uid(),date:"2025-09-15",type:"income",category:"Patrocinio",concept:"Patrocinio Bar Manolo",amount:200,playerId:""},
-      {id:uid(),date:"2025-09-18",type:"income",category:"Cuota",concept:"Cuota Iker Nevado",amount:60,playerId:iker},
-      {id:uid(),date:"2025-09-18",type:"income",category:"Cuota",concept:"Cuota Dani Vega",amount:60,playerId:dani},
-      {id:uid(),date:"2025-09-19",type:"income",category:"Cuota",concept:"Cuota Marco Ríos",amount:60,playerId:marco},
-      {id:uid(),date:"2025-09-20",type:"income",category:"Cuota",concept:"Cuota Bruno Salas",amount:60,playerId:bruno},
-    ]}
-  };
+/* ============================================================
+   Estado + auth
+   ============================================================ */
+let session = null;
+let state = {
+  settings: { teamName:"Cargando...", shortName:"", logo:"", league:"", season:"" },
+  players: [],
+  matches: [],
+  leagueResults: [],
+  finance: { transactions: [] },
+  changelog: []
+};
+
+const isLogged = () => !!session;
+const currentEmail = () => session?.user?.email || "";
+let __isAdminCache = false;
+const isAdmin = () => __isAdminCache;
+
+async function refreshAdminFlag() {
+  if (!session) { __isAdminCache = false; return; }
+  const { data, error } = await sb.rpc("is_admin");
+  __isAdminCache = !error && data === true;
 }
 
-/* ---------- State ---------- */
-let state=load();
-function load(){try{const r=localStorage.getItem(KEY);if(r)return migrate(JSON.parse(r));}catch(e){}return seed();}
-function migrate(s){s.settings=s.settings||{};s.players=s.players||[];s.matches=s.matches||[];s.leagueResults=s.leagueResults||[];
-  s.finance=s.finance||{transactions:[]};s.finance.transactions=s.finance.transactions||[];
-  s.players.forEach(p=>{p.captain=!!p.captain;if(p.fee===undefined)p.fee="";});return s;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast("No se pudo guardar (¿almacenamiento lleno?)");}}
+/* ============================================================
+   Carga de datos desde Supabase
+   ============================================================ */
+const fromRow = r => ({ ...(r.data || {}), id: r.id });
 
-/* ---------- Helpers on data ---------- */
-const isPlayed=m=>m&&m.gf!==""&&m.gf!=null&&!isNaN(+m.gf)&&m.ga!==""&&m.ga!=null&&!isNaN(+m.ga);
-const outcome=m=>{if(!isPlayed(m))return"fixture";const d=num(m.gf)-num(m.ga);return d>0?"win":d<0?"loss":"draw";};
-const playerById=id=>state.players.find(p=>p.id===id);
-const pName=id=>{const p=playerById(id);return p?p.name:"—";};
-const byDateAsc=(a,b)=>String(a.date||"").localeCompare(String(b.date||""))||num(a.jornada)-num(b.jornada);
+async function loadAll() {
+  const [cfg, pl, mt, lr, tx, cl] = await Promise.all([
+    sb.from("app_config").select("*").eq("id",1).maybeSingle(),
+    sb.from("players").select("*"),
+    sb.from("matches").select("*"),
+    sb.from("league_results").select("*"),
+    sb.from("transactions").select("*"),
+    sb.from("changelog").select("*").order("at",{ascending:false}).limit(50)
+  ]);
+  state.settings = (cfg.data && cfg.data.data) || { teamName:"Mi Equipo FS", shortName:"", logo:"", league:"Liga", season:"2025-2026" };
+  state.players = (pl.data || []).map(fromRow);
+  state.matches = (mt.data || []).map(fromRow);
+  state.leagueResults = (lr.data || []).map(fromRow);
+  state.finance.transactions = (tx.data || []).map(fromRow);
+  state.changelog = cl.data || [];
+}
 
-function playerAgg(){
-  const map={};
-  state.players.forEach(p=>map[p.id]={goals:0,assists:0,apps:0,yellows:0,reds:0,mvp:0});
-  state.matches.filter(isPlayed).forEach(m=>{
-    const seen=new Set();
-    (m.scorers||[]).forEach(s=>{if(!map[s.playerId])return;map[s.playerId].goals+=num(s.goals);map[s.playerId].assists+=num(s.assists);if(num(s.goals)||num(s.assists))seen.add(s.playerId);});
-    (m.cards||[]).forEach(c=>{if(!map[c.playerId])return;map[c.playerId].yellows+=num(c.yellows);map[c.playerId].reds+=num(c.reds);seen.add(c.playerId);});
-    if(m.mvp&&map[m.mvp]){map[m.mvp].mvp++;seen.add(m.mvp);}
-    const line=(m.lineup&&m.lineup.length)?m.lineup:[...seen];
-    line.forEach(id=>{if(map[id])map[id].apps++;});
+async function refetch(table) {
+  if (table === "app_config") {
+    const { data } = await sb.from("app_config").select("*").eq("id",1).maybeSingle();
+    if (data && data.data) state.settings = data.data;
+  } else if (table === "players") {
+    const { data } = await sb.from("players").select("*");
+    state.players = (data||[]).map(fromRow);
+  } else if (table === "matches") {
+    const { data } = await sb.from("matches").select("*");
+    state.matches = (data||[]).map(fromRow);
+  } else if (table === "league_results") {
+    const { data } = await sb.from("league_results").select("*");
+    state.leagueResults = (data||[]).map(fromRow);
+  } else if (table === "transactions") {
+    const { data } = await sb.from("transactions").select("*");
+    state.finance.transactions = (data||[]).map(fromRow);
+  } else if (table === "changelog") {
+    const { data } = await sb.from("changelog").select("*").order("at",{ascending:false}).limit(50);
+    state.changelog = data || [];
+  }
+}
+
+/* ============================================================
+   Realtime
+   ============================================================ */
+let rtChannel = null;
+function markRt(on) {
+  const el = document.getElementById("rt-ind");
+  if (!el) return;
+  el.innerHTML = `<span class="rt-pulse ${on?"":"off"}"></span> ${on?"En vivo":"Sin conexión"}`;
+}
+
+let pendingRefetch = new Set(), refetchTimer = null;
+function scheduleRefetch(tbl) {
+  pendingRefetch.add(tbl);
+  clearTimeout(refetchTimer);
+  refetchTimer = setTimeout(async () => {
+    const tables = [...pendingRefetch]; pendingRefetch.clear();
+    await Promise.all(tables.map(refetch));
+    render();
+  }, 150);
+}
+
+function subscribeRealtime() {
+  if (rtChannel) sb.removeChannel(rtChannel);
+  rtChannel = sb.channel("app-realtime")
+    .on("postgres_changes",{event:"*",schema:"public",table:"players"},        () => scheduleRefetch("players"))
+    .on("postgres_changes",{event:"*",schema:"public",table:"matches"},        () => scheduleRefetch("matches"))
+    .on("postgres_changes",{event:"*",schema:"public",table:"league_results"}, () => scheduleRefetch("league_results"))
+    .on("postgres_changes",{event:"*",schema:"public",table:"transactions"},   () => scheduleRefetch("transactions"))
+    .on("postgres_changes",{event:"*",schema:"public",table:"app_config"},     () => scheduleRefetch("app_config"))
+    .on("postgres_changes",{event:"*",schema:"public",table:"changelog"},      () => scheduleRefetch("changelog"))
+    .subscribe(status => { markRt(status === "SUBSCRIBED"); });
+}
+
+/* ============================================================
+   CRUD helpers (todos exigen admin)
+   ============================================================ */
+function requireAdmin() {
+  if (!isAdmin()) { toast("Sólo el admin puede modificar datos", false, true); return false; }
+  return true;
+}
+
+async function logChange(entity, entity_id, action, summary) {
+  try { await sb.from("changelog").insert({ entity, entity_id: entity_id||null, action, summary: summary||null }); } catch(e){}
+}
+
+async function saveEntity(table, obj, stateArray, kind) {
+  if (!requireAdmin()) return null;
+  const isNew = !obj.id;
+  const id = obj.id || genId();
+  const clone = {...obj}; delete clone.id;
+  const q = isNew
+    ? sb.from(table).insert({ id, data: clone })
+    : sb.from(table).update({ data: clone }).eq("id", id);
+  const { error } = await q;
+  if (error) { toast("Error guardando: "+error.message, false, true); return null; }
+  const local = { ...obj, id };
+  const i = stateArray.findIndex(x => x.id === id);
+  if (i >= 0) stateArray[i] = local; else stateArray.push(local);
+  logChange(table, id, isNew ? "insert" : "update", summarize(kind, local));
+  return local;
+}
+
+async function deleteEntity(table, id, stateArray, summary) {
+  if (!requireAdmin()) return false;
+  const { error } = await sb.from(table).delete().eq("id", id);
+  if (error) { toast("Error borrando: "+error.message, false, true); return false; }
+  const i = stateArray.findIndex(x => x.id === id);
+  if (i >= 0) stateArray.splice(i, 1);
+  logChange(table, id, "delete", summary || "");
+  return true;
+}
+
+async function saveSettings(newSettings) {
+  if (!requireAdmin()) return false;
+  const { error } = await sb.from("app_config").update({ data: newSettings }).eq("id", 1);
+  if (error) { toast("Error guardando ajustes: "+error.message, false, true); return false; }
+  state.settings = newSettings;
+  logChange("app_config", null, "update", "Ajustes actualizados");
+  return true;
+}
+
+async function wipeAll() {
+  if (!requireAdmin()) return false;
+  const errs = [];
+  for (const t of ["transactions","league_results","matches","players"]) {
+    const { error } = await sb.from(t).delete().not("id","is",null);
+    if (error) errs.push(error.message);
+  }
+  if (errs.length) { toast("Error al borrar: "+errs[0], false, true); return false; }
+  state.players = []; state.matches = []; state.leagueResults = []; state.finance.transactions = [];
+  logChange("app_config", null, "delete", "Se borraron todos los datos");
+  return true;
+}
+
+function summarize(kind, obj) {
+  if (kind === "player") return "Jugador: " + (obj.name||"—");
+  if (kind === "match") return `Partido J${obj.jornada||"?"} vs ${obj.opponent||"—"}`;
+  if (kind === "lr") return `Resultado liga: ${obj.home} ${num(obj.hs)}-${num(obj.as)} ${obj.away}`;
+  if (kind === "tx") return `${obj.type==="income"?"Ingreso":"Gasto"}: ${obj.concept} · ${money(obj.amount)}`;
+  return "";
+}
+
+/* ============================================================
+   Datos derivados
+   ============================================================ */
+const isPlayed = m => m && m.gf!=="" && m.gf!=null && !isNaN(+m.gf) && m.ga!=="" && m.ga!=null && !isNaN(+m.ga);
+const outcome = m => { if (!isPlayed(m)) return "fixture"; const d = num(m.gf)-num(m.ga); return d>0?"win":d<0?"loss":"draw"; };
+const playerById = id => state.players.find(p => p.id === id);
+const pName = id => { const p = playerById(id); return p ? p.name : "—"; };
+const byDateAsc = (a,b) => String(a.date||"").localeCompare(String(b.date||"")) || num(a.jornada)-num(b.jornada);
+
+function playerAgg() {
+  const map = {};
+  state.players.forEach(p => map[p.id] = {goals:0, assists:0, apps:0, yellows:0, reds:0, mvp:0});
+  state.matches.filter(isPlayed).forEach(m => {
+    const seen = new Set();
+    (m.scorers||[]).forEach(s => { if (!map[s.playerId]) return;
+      map[s.playerId].goals += num(s.goals); map[s.playerId].assists += num(s.assists);
+      if (num(s.goals) || num(s.assists)) seen.add(s.playerId); });
+    (m.cards||[]).forEach(c => { if (!map[c.playerId]) return;
+      map[c.playerId].yellows += num(c.yellows); map[c.playerId].reds += num(c.reds); seen.add(c.playerId); });
+    if (m.mvp && map[m.mvp]) { map[m.mvp].mvp++; seen.add(m.mvp); }
+    const line = (m.lineup && m.lineup.length) ? m.lineup : [...seen];
+    line.forEach(id => { if (map[id]) map[id].apps++; });
   });
   return map;
 }
 
-function teamRecord(comp){
+function teamRecord(comp) {
   let g=0,e=0,p=0,gf=0,ga=0,cs=0;
-  const list=state.matches.filter(m=>isPlayed(m)&&(!comp||m.competition===comp));
-  list.forEach(m=>{const o=outcome(m);if(o==="win")g++;else if(o==="draw")e++;else p++;gf+=num(m.gf);ga+=num(m.ga);if(num(m.ga)===0)cs++;});
-  return {pj:list.length,g,e,p,gf,ga,cs,pts:g*3+e,dg:gf-ga};
+  const list = state.matches.filter(m => isPlayed(m) && (!comp || m.competition===comp));
+  list.forEach(m => { const o=outcome(m); if(o==="win")g++; else if(o==="draw")e++; else p++; gf+=num(m.gf); ga+=num(m.ga); if(num(m.ga)===0)cs++; });
+  return {pj:list.length, g, e, p, gf, ga, cs, pts:g*3+e, dg:gf-ga};
 }
 
-function paidFor(pid){return state.finance.transactions.filter(t=>t.type==="income"&&t.category==="Cuota"&&t.playerId===pid).reduce((s,t)=>s+num(t.amount),0);}
-function financeStats(){
-  let inc=0,exp=0;
-  state.finance.transactions.forEach(t=>{if(t.type==="income")inc+=num(t.amount);else exp+=num(t.amount);});
+function paidFor(pid) { return state.finance.transactions.filter(t => t.type==="income" && t.category==="Cuota" && t.playerId===pid).reduce((s,t)=>s+num(t.amount),0); }
+function financeStats() {
+  let inc=0, exp=0;
+  state.finance.transactions.forEach(t => { if (t.type==="income") inc+=num(t.amount); else exp+=num(t.amount); });
   let pending=0;
-  state.players.forEach(p=>{const fee=num(p.fee);if(fee>0)pending+=Math.max(0,fee-paidFor(p.id));});
-  return {inc,exp,balance:inc-exp,pending};
+  state.players.forEach(p => { const fee=num(p.fee); if (fee>0) pending += Math.max(0, fee-paidFor(p.id)); });
+  return { inc, exp, balance:inc-exp, pending };
 }
-function fmtDay(iso){const d=new Date(iso+"T00:00:00");return isNaN(d)?(iso||"—"):d.getDate();}
-function fmtMon(iso){const d=new Date(iso+"T00:00:00");return isNaN(d)?"":d.toLocaleDateString("es-ES",{month:"short"}).replace(".","");}
+function fmtDay(iso) { const d=new Date(iso+"T00:00:00"); return isNaN(d) ? (iso||"—") : d.getDate(); }
+function fmtMon(iso) { const d=new Date(iso+"T00:00:00"); return isNaN(d) ? "" : d.toLocaleDateString("es-ES",{month:"short"}).replace(".",""); }
 
-function computeStandings(){
-  const own=(state.settings.teamName||"Mi equipo").trim();
-  const t=new Map();
-  const ensure=name=>{name=(name||"").trim()||"—";const k=name.toLowerCase();if(!t.has(k))t.set(k,{name,pj:0,g:0,e:0,p:0,gf:0,gc:0,form:[]});return t.get(k);};
-  const add=(an,bn,ga,gb,who)=>{const a=ensure(an),b=ensure(bn);ga=num(ga);gb=num(gb);
-    a.pj++;b.pj++;a.gf+=ga;a.gc+=gb;b.gf+=gb;b.gc+=ga;
-    if(ga>gb){a.g++;b.p++;}else if(ga<gb){a.p++;b.g++;}else{a.e++;b.e++;}};
+function computeStandings() {
+  const own = (state.settings.teamName||"Mi equipo").trim();
+  const t = new Map();
+  const ensure = name => { name=(name||"").trim()||"—"; const k=name.toLowerCase(); if(!t.has(k)) t.set(k,{name,pj:0,g:0,e:0,p:0,gf:0,gc:0,form:[]}); return t.get(k); };
+  const add = (an,bn,ga,gb) => { const a=ensure(an), b=ensure(bn); ga=num(ga); gb=num(gb);
+    a.pj++; b.pj++; a.gf+=ga; a.gc+=gb; b.gf+=gb; b.gc+=ga;
+    if (ga>gb) { a.g++; b.p++; } else if (ga<gb) { a.p++; b.g++; } else { a.e++; b.e++; } };
   ensure(own);
-  state.matches.filter(m=>m.competition==="Liga"&&isPlayed(m)).sort(byDateAsc).forEach(m=>{
-    const rival=(m.opponent||"Rival").trim();
-    add(own,rival,m.gf,m.ga);
+  state.matches.filter(m => m.competition==="Liga" && isPlayed(m)).sort(byDateAsc).forEach(m => {
+    const rival = (m.opponent||"Rival").trim();
+    add(own, rival, m.gf, m.ga);
     ensure(own).form.push(outcome(m));
   });
-  state.leagueResults.forEach(r=>{
-    const h=(r.home||"").trim(),a=(r.away||"").trim();if(!h||!a)return;
-    if(h.toLowerCase()===own.toLowerCase()||a.toLowerCase()===own.toLowerCase())return;
+  state.leagueResults.forEach(r => {
+    const h = (r.home||"").trim(), a = (r.away||"").trim(); if(!h||!a) return;
+    if (h.toLowerCase()===own.toLowerCase() || a.toLowerCase()===own.toLowerCase()) return;
     add(h,a,r.hs,r.as);
   });
-  const arr=[...t.values()].map(x=>({...x,pts:x.g*3+x.e,dg:x.gf-x.gc}));
-  arr.sort((a,b)=>b.pts-a.pts||b.dg-a.dg||b.gf-a.gf||a.name.localeCompare(b.name));
-  const ownIdx=arr.findIndex(x=>x.name.toLowerCase()===own.toLowerCase());
-  return {arr,ownIdx,ownName:own};
+  const arr = [...t.values()].map(x => ({...x, pts:x.g*3+x.e, dg:x.gf-x.gc}));
+  arr.sort((a,b) => b.pts-a.pts || b.dg-a.dg || b.gf-a.gf || a.name.localeCompare(b.name));
+  const ownIdx = arr.findIndex(x => x.name.toLowerCase()===own.toLowerCase());
+  return { arr, ownIdx, ownName: own };
 }
 
-function teamNames(){
-  const set=new Set();
-  const own=(state.settings.teamName||"").trim();if(own)set.add(own);
-  state.matches.forEach(m=>{if((m.opponent||"").trim())set.add(m.opponent.trim());});
-  state.leagueResults.forEach(r=>{if((r.home||"").trim())set.add(r.home.trim());if((r.away||"").trim())set.add(r.away.trim());});
-  return [...set].sort((a,b)=>a.localeCompare(b));
+function teamNames() {
+  const set = new Set();
+  const own = (state.settings.teamName||"").trim(); if (own) set.add(own);
+  state.matches.forEach(m => { if ((m.opponent||"").trim()) set.add(m.opponent.trim()); });
+  state.leagueResults.forEach(r => { if ((r.home||"").trim()) set.add(r.home.trim()); if ((r.away||"").trim()) set.add(r.away.trim()); });
+  return [...set].sort((a,b) => a.localeCompare(b));
 }
 
-/* ---------- Render root ---------- */
-let view=(location.hash||"#panel").slice(1);
-if(!NAV.some(n=>n[0]===view))view="panel";
+/* ============================================================
+   Render raíz
+   ============================================================ */
+let view = (location.hash||"#panel").slice(1).split("=")[0].split("/")[0];
+if (!NAV.some(n => n[0]===view)) view = "panel";
 
-function render(){
+function render() {
   applyBrand();
   buildNav();
-  $("#page-title").textContent=(NAV.find(n=>n[0]===view)||[])[1]||"";
+  updateAuthUI();
+  $("#page-title").textContent = (NAV.find(n => n[0]===view) || [])[1] || "";
   renderTopChips();
-  const v=$("#view");
-  ({panel:renderPanel,plantilla:renderPlantilla,partidos:renderPartidos,clasificacion:renderClasificacion,
-    estadisticas:renderEstadisticas,finanzas:renderFinanzas,ajustes:renderAjustes}[view]||renderPanel)(v);
-  v.scrollTop=0;
+  const v = $("#view");
+  ({panel:renderPanel, plantilla:renderPlantilla, partidos:renderPartidos, clasificacion:renderClasificacion,
+    estadisticas:renderEstadisticas, finanzas:renderFinanzas, ajustes:renderAjustes}[view] || renderPanel)(v);
+  v.scrollTop = 0;
 }
-function go(v){view=v;location.hash=v;render();window.scrollTo(0,0);}
 
-function applyBrand(){
-  const s=state.settings;
-  const nm=s.teamName||"Mi Equipo";
-  $("#brand-name").textContent=nm;$("#mob-name").textContent=nm;
-  $("#brand-season").textContent=(s.league?s.league+" · ":"")+(s.season||"");
-  [ $("#brand-crest"), $("#mob-crest") ].forEach(el=>{
-    el.innerHTML=s.logo?`<img src="${esc(s.logo)}" alt="">`:esc(s.shortName||initials(nm));
+function go(v) { view=v; location.hash=v; render(); window.scrollTo(0,0); }
+
+function applyBrand() {
+  const s = state.settings;
+  const nm = s.teamName || "Mi Equipo";
+  $("#brand-name").textContent = nm; $("#mob-name").textContent = nm;
+  $("#brand-season").textContent = (s.league ? s.league+" · " : "") + (s.season||"");
+  [$("#brand-crest"), $("#mob-crest")].forEach(el => {
+    el.innerHTML = s.logo ? `<img src="${esc(s.logo)}" alt="">` : esc(s.shortName || initials(nm));
   });
 }
-function buildNav(){
-  $("#nav").innerHTML=NAV.map(([id,label,ic,short])=>
+
+function buildNav() {
+  $("#nav").innerHTML = NAV.map(([id,label,ic,short]) =>
     `<button data-act="nav" data-view="${id}" class="${view===id?"active":""}">${icon(ic)}<span class="lbl-full">${label}</span><span class="lbl-short">${short||label}</span></button>`).join("");
 }
-function renderTopChips(){
-  const r=teamRecord();
-  $("#topchips").innerHTML=r.pj?
+
+function renderTopChips() {
+  const r = teamRecord();
+  $("#topchips").innerHTML = r.pj ?
     `<span class="chip">PJ <b>${r.pj}</b></span>
      <span class="chip win">G <b>${r.g}</b></span>
      <span class="chip draw">E <b>${r.e}</b></span>
-     <span class="chip loss">P <b>${r.p}</b></span>`:"";
+     <span class="chip loss">P <b>${r.p}</b></span>` : "";
 }
 
-/* ---------- Sample banner ---------- */
-function sampleBanner(){
-  if(!state.settings.isSample)return"";
-  return `<div class="banner">${icon("ball")}<span>Estás viendo <b>datos de ejemplo</b> para que veas cómo funciona todo.</span>
-    <span class="spacer"></span><button data-act="wipe">Vaciar y empezar de cero</button></div>`;
+function updateAuthUI() {
+  document.body.classList.toggle("is-admin", isAdmin());
+  document.body.classList.toggle("is-logged", isLogged());
+  const el = $("#auth-controls"); if (!el) return;
+  if (!isLogged()) {
+    el.innerHTML = `<button class="btn sm" data-act="auth:open">${icon("user")}Iniciar sesión</button>`;
+  } else {
+    const badge = isAdmin()
+      ? `<span class="role-badge admin"><span class="dot"></span>Admin</span>`
+      : `<span class="role-badge viewer"><span class="dot"></span>Visor</span>`;
+    el.innerHTML = `${badge}<span class="who">${esc(currentEmail())}</span><button class="iconbtn" data-act="auth:logout" title="Cerrar sesión">${icon("logout")}</button>`;
+  }
 }
 
-/* ---------- PANEL ---------- */
-function renderPanel(v){
-  const st=computeStandings();
-  const rec=teamRecord(), recLiga=teamRecord("Liga");
-  const played=state.matches.filter(isPlayed).sort(byDateAsc);
-  const last=played[played.length-1];
-  const fixtures=state.matches.filter(m=>!isPlayed(m)&&m.date).sort(byDateAsc);
-  const next=fixtures.find(m=>m.date>=todayISO())||fixtures[0];
-  const form=played.slice(-5).map(outcome);
-  const agg=playerAgg();
-  const top=state.players.map(p=>({p,g:agg[p.id].goals})).filter(x=>x.g>0).sort((a,b)=>b.g-a.g)[0];
-  const pos=st.ownIdx>=0?st.ownIdx+1:"—";
-  const courtSVG=`<svg class="court" viewBox="0 0 400 200" fill="none" stroke="currentColor" stroke-width="2" preserveAspectRatio="xMidYMid slice"><rect x="8" y="8" width="384" height="184" rx="6"/><line x1="200" y1="8" x2="200" y2="192"/><circle cx="200" cy="100" r="34"/><path d="M8 60h34v80H8M392 60h-34v80h34"/></svg>`;
+/* ============================================================
+   PANEL
+   ============================================================ */
+function renderPanel(v) {
+  const st = computeStandings();
+  const rec = teamRecord(), recLiga = teamRecord("Liga");
+  const played = state.matches.filter(isPlayed).sort(byDateAsc);
+  const last = played[played.length-1];
+  const fixtures = state.matches.filter(m => !isPlayed(m) && m.date).sort(byDateAsc);
+  const next = fixtures.find(m => m.date >= todayISO()) || fixtures[0];
+  const form = played.slice(-5).map(outcome);
+  const agg = playerAgg();
+  const top = state.players.map(p => ({p, g:agg[p.id]?.goals||0})).filter(x => x.g>0).sort((a,b)=>b.g-a.g)[0];
+  const pos = st.ownIdx >= 0 ? st.ownIdx+1 : "—";
+  const courtSVG = `<svg class="court" viewBox="0 0 400 200" fill="none" stroke="currentColor" stroke-width="2" preserveAspectRatio="xMidYMid slice"><rect x="8" y="8" width="384" height="184" rx="6"/><line x1="200" y1="8" x2="200" y2="192"/><circle cx="200" cy="100" r="34"/><path d="M8 60h34v80H8M392 60h-34v80h34"/></svg>`;
 
-  v.innerHTML=sampleBanner()+`
+  v.innerHTML = `
   <div class="hero" style="margin-bottom:16px">${courtSVG}
     <div class="hero-row">
       <div>
@@ -616,53 +847,56 @@ function renderPanel(v){
       <div>
         <div class="eyebrow">Racha (últimos 5)</div>
         <div class="formpills" style="margin-top:10px">
-          ${(form.length?form:["none"]).map(f=>`<span class="pill ${f}">${{win:"G",draw:"E",loss:"P",none:"–"}[f]}</span>`).join("")}
-          ${Array.from({length:Math.max(0,5-form.length)}).map(()=>`<span class="pill none">·</span>`).join("")}
+          ${(form.length?form:["none"]).map(f => `<span class="pill ${f}">${{win:"G",draw:"E",loss:"P",none:"–"}[f]}</span>`).join("")}
+          ${Array.from({length:Math.max(0,5-form.length)}).map(() => `<span class="pill none">·</span>`).join("")}
         </div>
       </div>
     </div>
   </div>
 
   <div class="grid g-stats" style="margin-bottom:16px">
-    ${statTile("Partidos jugados",rec.pj,`${rec.g} ganados · ${rec.e} empatados · ${rec.p} perdidos`,"partidos")}
-    ${statTile("Goles a favor",rec.gf,`${(rec.pj?rec.gf/rec.pj:0).toFixed(1)} por partido`,"ball")}
-    ${statTile("Goles en contra",rec.ga,`${rec.cs} portería${rec.cs===1?"":"s"} a cero`,"whistle")}
-    ${statTile("Diferencia",(rec.dg>0?"+":"")+rec.dg,"En todas las competiciones","estadisticas")}
+    ${statTile("Partidos jugados", rec.pj, `${rec.g} ganados · ${rec.e} empatados · ${rec.p} perdidos`, "partidos")}
+    ${statTile("Goles a favor", rec.gf, `${(rec.pj?rec.gf/rec.pj:0).toFixed(1)} por partido`, "ball")}
+    ${statTile("Goles en contra", rec.ga, `${rec.cs} portería${rec.cs===1?"":"s"} a cero`, "whistle")}
+    ${statTile("Diferencia", (rec.dg>0?"+":"")+rec.dg, "En todas las competiciones", "estadisticas")}
   </div>
 
   <div class="grid g-2">
     <div class="card pad">
       <div class="section-head"><h2>Próximo partido</h2><span class="spacer"></span>
         <button class="btn sm ghost" data-act="nav" data-view="partidos">Ver todos</button></div>
-      ${next?matchInline(next,true):`<div class="empty" style="padding:24px">${icon("cal")}<b>Sin partidos programados</b><p>Añade una jornada futura en la sección Partidos.</p></div>`}
+      ${next ? matchInline(next, true) : `<div class="empty" style="padding:24px">${icon("cal")}<b>Sin partidos programados</b><p>${isAdmin()?"Añade una jornada futura en Partidos.":"El admin todavía no ha programado el próximo partido."}</p></div>`}
       <div style="height:1px;background:var(--line);margin:16px 0"></div>
       <div class="section-head" style="margin:0 0 12px"><h2>Último resultado</h2></div>
-      ${last?matchInline(last,false):`<p class="hint">Todavía no hay resultados registrados.</p>`}
+      ${last ? matchInline(last, false) : `<p class="hint">Todavía no hay resultados registrados.</p>`}
     </div>
     <div class="card pad">
       <div class="section-head"><h2>Pichichi del equipo</h2></div>
-      ${top?`<div class="pd-head" style="margin-bottom:16px">
-        <div class="ph">${top.p.photo?`<img src="${esc(top.p.photo)}" alt="">`:`<span>${top.p.number||initials(top.p.name)}</span>`}</div>
+      ${top ? `<div class="pd-head" style="margin-bottom:16px">
+        <div class="ph">${top.p.photo ? `<img src="${esc(top.p.photo)}" alt="">` : `<span>${top.p.number||initials(top.p.name)}</span>`}</div>
         <div><div class="eyebrow">Máximo goleador</div><div style="font-size:22px;font-weight:800;letter-spacing:-.4px">${esc(top.p.name)}</div>
         <div class="hint">${esc(top.p.position)} · Dorsal ${top.p.number||"—"}</div></div>
         <div style="margin-left:auto;text-align:center"><div class="num" style="font-size:40px;font-weight:800;color:var(--accent)">${top.g}</div><div class="hint">goles</div></div>
-      </div>`:`<p class="hint" style="margin-bottom:12px">Aún no hay goleadores registrados.</p>`}
+      </div>` : `<p class="hint" style="margin-bottom:12px">Aún no hay goleadores registrados.</p>`}
       <div class="eyebrow" style="margin-bottom:6px">Plantilla</div>
       <div style="display:flex;justify-content:space-between;font-size:14px"><span class="hint">${state.players.length} jugadores</span>
         <button class="btn sm ghost" data-act="nav" data-view="plantilla">Ver plantilla →</button></div>
     </div>
   </div>`;
 }
-function statTile(k,v,m,ic){
+
+function statTile(k,v,m,ic) {
   return `<div class="card pad stat"><div class="ic">${icon(ic)}</div><div class="k">${k}</div><div class="v">${v}</div><div class="m">${m}</div></div>`;
 }
-function matchInline(m,fixture){
-  const home=m.venue==="home";
-  const own=state.settings.teamName||"Mi equipo";
-  const a=home?own:esc(m.opponent||"Rival"), b=home?esc(m.opponent||"Rival"):own;
-  const oc=outcome(m);
-  const sc=isPlayed(m)?`<span class="sc ${oc}">${home?num(m.gf):num(m.ga)} - ${home?num(m.ga):num(m.gf)}</span>`
-    :`<span class="sc fixture">${m.date?fmtDate(m.date):"por jugar"}</span>`;
+
+function matchInline(m, fixture) {
+  const home = m.venue === "home";
+  const own = state.settings.teamName || "Mi equipo";
+  const a = home ? own : esc(m.opponent||"Rival"), b = home ? esc(m.opponent||"Rival") : own;
+  const oc = outcome(m);
+  const sc = isPlayed(m)
+    ? `<span class="sc ${oc}">${home?num(m.gf):num(m.ga)} - ${home?num(m.ga):num(m.gf)}</span>`
+    : `<span class="sc fixture">${m.date?fmtDate(m.date):"por jugar"}</span>`;
   return `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <div class="scorebox">${sc}</div>
     <div class="mini" style="flex:1;min-width:160px">
@@ -670,30 +904,35 @@ function matchInline(m,fixture){
       <div class="hint" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
         <span class="tag ${home?"home":"away"}">${home?"Local":"Visitante"}</span>
         <span class="tag grey">${esc(m.competition)}${m.jornada?" · J"+m.jornada:""}</span>
-        ${m.date?`<span>${fmtDate(m.date)}</span>`:""}
+        ${m.date ? `<span>${fmtDate(m.date)}</span>` : ""}
       </div>
     </div>
   </div>`;
 }
-function fmtDate(iso){if(!iso)return"";const d=new Date(iso+"T00:00:00");if(isNaN(d))return iso;
-  return d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"});}
 
-/* ---------- PLANTILLA ---------- */
-function renderPlantilla(v){
-  const agg=playerAgg();
-  const order=["Portero","Cierre","Ala-Cierre","Ala","Ala-Pívot","Pívot","Universal"];
-  const players=[...state.players].sort((a,b)=>(order.indexOf(a.position)-order.indexOf(b.position))||num(a.number)-num(b.number));
-  v.innerHTML=sampleBanner()+`
+function fmtDate(iso) { if (!iso) return ""; const d=new Date(iso+"T00:00:00"); if (isNaN(d)) return iso;
+  return d.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}); }
+
+/* ============================================================
+   PLANTILLA
+   ============================================================ */
+function renderPlantilla(v) {
+  const agg = playerAgg();
+  const order = ["Portero","Cierre","Ala-Cierre","Ala","Ala-Pívot","Pívot","Universal"];
+  const players = [...state.players].sort((a,b) => (order.indexOf(a.position)-order.indexOf(b.position)) || num(a.number)-num(b.number));
+  v.innerHTML = `
     <div class="section-head">
       <h2>Plantilla</h2><span class="sub">${state.players.length} jugador${state.players.length===1?"":"es"}</span>
       <span class="spacer"></span>
-      <button class="btn primary" data-act="player:new">${icon("plus")}Añadir jugador</button>
-    </div>`+
-    (players.length?`<div class="grid g-players">${players.map(p=>playerCard(p,agg[p.id])).join("")}</div>`
-    :`<div class="card empty">${icon("plantilla")}<b>Todavía no tienes jugadores</b><p>Crea la ficha de tu primer jugador con foto, dorsal, posición y valoración.</p>
-       <button class="btn primary" data-act="player:new" style="margin:0 auto">${icon("plus")}Añadir jugador</button></div>`);
+      <button class="btn primary admin-only" data-act="player:new">${icon("plus")}Añadir jugador</button>
+    </div>` +
+    (players.length ? `<div class="grid g-players">${players.map(p => playerCard(p, agg[p.id]||{goals:0,assists:0,apps:0})).join("")}</div>`
+    : `<div class="card empty">${icon("plantilla")}<b>Todavía no hay jugadores</b>
+       <p>${isAdmin() ? "Crea la ficha de tu primer jugador con foto, dorsal, posición y valoración." : "El admin todavía no ha añadido jugadores."}</p>
+       <button class="btn primary admin-only" data-act="player:new" style="margin:0 auto">${icon("plus")}Añadir jugador</button></div>`);
 }
-function playerCard(p,a){
+
+function playerCard(p, a) {
   return `<button class="pcard" data-act="player:view" data-id="${p.id}">
     ${p.captain?`<span class="capt">◆ CAPITÁN</span>`:""}
     <div class="top">
@@ -708,190 +947,230 @@ function playerCard(p,a){
     </div>
   </button>`;
 }
-function shortPos(p){return {"Portero":"POR","Cierre":"CIE","Ala":"ALA","Ala-Cierre":"A-C","Ala-Pívot":"A-P","Pívot":"PIV","Universal":"UNI"}[p]||p;}
 
-/* ---------- PARTIDOS ---------- */
-function renderPartidos(v){
-  const matches=[...state.matches].sort((a,b)=>byDateAsc(b,a));
-  v.innerHTML=sampleBanner()+`
+function shortPos(p) { return {"Portero":"POR","Cierre":"CIE","Ala":"ALA","Ala-Cierre":"A-C","Ala-Pívot":"A-P","Pívot":"PIV","Universal":"UNI"}[p]||p; }
+
+/* ============================================================
+   PARTIDOS
+   ============================================================ */
+function renderPartidos(v) {
+  const matches = [...state.matches].sort((a,b) => byDateAsc(b,a));
+  v.innerHTML = `
     <div class="section-head"><h2>Partidos</h2><span class="sub">${state.matches.length} registrado${state.matches.length===1?"":"s"}</span>
-      <span class="spacer"></span><button class="btn primary" data-act="match:new">${icon("plus")}Nuevo partido</button></div>`+
-    (matches.length?`<div class="grid" style="gap:10px">${matches.map(matchRow).join("")}</div>`
-    :`<div class="card empty">${icon("partidos")}<b>Sin partidos</b><p>Registra resultados, goleadores, asistencias, tarjetas y el MVP de cada encuentro.</p>
-      <button class="btn primary" data-act="match:new" style="margin:0 auto">${icon("plus")}Nuevo partido</button></div>`);
+      <span class="spacer"></span><button class="btn primary admin-only" data-act="match:new">${icon("plus")}Nuevo partido</button></div>` +
+    (matches.length ? `<div class="grid" style="gap:10px">${matches.map(matchRow).join("")}</div>`
+    : `<div class="card empty">${icon("partidos")}<b>Sin partidos</b>
+       <p>${isAdmin() ? "Registra resultados, goleadores, asistencias, tarjetas y el MVP de cada encuentro." : "El admin todavía no ha registrado partidos."}</p>
+       <button class="btn primary admin-only" data-act="match:new" style="margin:0 auto">${icon("plus")}Nuevo partido</button></div>`);
 }
-function matchRow(m){
-  const home=m.venue==="home", own=state.settings.teamName||"Mi equipo";
-  const oc=outcome(m);
-  const left=home?own:esc(m.opponent||"Rival"), right=home?esc(m.opponent||"Rival"):own;
-  const scorers=(m.scorers||[]).filter(s=>num(s.goals)>0).map(s=>`${esc(pName(s.playerId))}${num(s.goals)>1?" ("+num(s.goals)+")":""}`).join(", ");
-  const sc=isPlayed(m)?`<span class="sc ${oc}">${home?num(m.gf):num(m.ga)}-${home?num(m.ga):num(m.gf)}</span>`
-    :`<span class="sc fixture">vs</span>`;
-  return `<div class="match" data-act="match:edit" data-id="${m.id}" role="button" tabindex="0">
+
+function matchRow(m) {
+  const home = m.venue==="home", own = state.settings.teamName||"Mi equipo";
+  const oc = outcome(m);
+  const left = home ? own : esc(m.opponent||"Rival"), right = home ? esc(m.opponent||"Rival") : own;
+  const scorers = (m.scorers||[]).filter(s => num(s.goals)>0).map(s => `${esc(pName(s.playerId))}${num(s.goals)>1?" ("+num(s.goals)+")":""}`).join(", ");
+  const sc = isPlayed(m)
+    ? `<span class="sc ${oc}">${home?num(m.gf):num(m.ga)}-${home?num(m.ga):num(m.gf)}</span>`
+    : `<span class="sc fixture">vs</span>`;
+  const clickable = isAdmin();
+  return `<div class="match ${clickable?"clickable":""}" ${clickable?`data-act="match:edit" data-id="${m.id}" role="button" tabindex="0"`:""}>
     <div class="jd"><span class="j">${m.jornada||"–"}</span><span class="jl">${m.competition==="Liga"?"Jorn.":shortComp(m.competition)}</span></div>
     <div class="mid">
       <div class="teams">${left} <span class="hint" style="font-weight:600">vs</span> ${right}</div>
       <div class="meta">
         <span class="tag ${home?"home":"away"}">${home?"Local":"Visitante"}</span>
         <span>${esc(m.competition)}</span>
-        ${m.date?`<span>${fmtDate(m.date)}</span>`:`<span>Sin fecha</span>`}
-        ${scorers?`<span>⚽ ${scorers}</span>`:""}
-        ${m.mvp?`<span>★ MVP: ${esc(pName(m.mvp))}</span>`:""}
+        ${m.date ? `<span>${fmtDate(m.date)}</span>` : `<span>Sin fecha</span>`}
+        ${scorers ? `<span>⚽ ${scorers}</span>` : ""}
+        ${m.mvp ? `<span>★ MVP: ${esc(pName(m.mvp))}</span>` : ""}
       </div>
     </div>
     <div class="scorebox">${sc}</div>
   </div>`;
 }
-function shortComp(c){return {"Copa":"Copa","Torneo":"Torn.","Amistoso":"Amist."}[c]||c;}
 
-/* ---------- CLASIFICACIÓN ---------- */
-function renderClasificacion(v){
-  const {arr,ownName}=computeStandings();
-  const results=[...state.leagueResults].sort((a,b)=>num(b.jornada)-num(a.jornada));
-  v.innerHTML=sampleBanner()+`
+function shortComp(c) { return {"Copa":"Copa","Torneo":"Torn.","Amistoso":"Amist."}[c]||c; }
+
+/* ============================================================
+   CLASIFICACIÓN
+   ============================================================ */
+function renderClasificacion(v) {
+  const { arr, ownName } = computeStandings();
+  const results = [...state.leagueResults].sort((a,b) => num(b.jornada)-num(a.jornada));
+  v.innerHTML = `
     <div class="section-head"><h2>Clasificación</h2><span class="sub">${esc(state.settings.league||"Liga")} · ${esc(state.settings.season||"")}</span></div>
     <div class="tablewrap" style="margin-bottom:22px">
       <table><thead><tr>
         <th class="n">#</th><th>Equipo</th><th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th>
         <th class="n">GF</th><th class="n">GC</th><th class="n">DG</th><th class="n">Pts</th>
       </tr></thead><tbody>
-      ${arr.map((r,i)=>{const own=r.name.toLowerCase()===ownName.toLowerCase();return `<tr class="${own?"own":""}">
+      ${arr.map((r,i) => { const own = r.name.toLowerCase() === ownName.toLowerCase(); return `<tr class="${own?"own":""}">
         <td class="n"><span class="pos-badge">${i+1}</span></td>
         <td><div class="teamcell"><span class="mini-crest">${esc(initials(r.name))}</span>${esc(r.name)}${own?' <span class="tag" style="margin-left:2px">Tú</span>':""}</div></td>
         <td class="n">${r.pj}</td><td class="n">${r.g}</td><td class="n">${r.e}</td><td class="n">${r.p}</td>
         <td class="n">${r.gf}</td><td class="n">${r.gc}</td><td class="n">${r.dg>0?"+":""}${r.dg}</td><td class="pts">${r.pts}</td>
-      </tr>`;}).join("")}
+      </tr>`; }).join("")}
       </tbody></table>
     </div>
     <div class="section-head"><h2>Resultados de la liga</h2>
-      <span class="spacer"></span><button class="btn primary sm" data-act="lr:new">${icon("plus")}Añadir resultado</button></div>
+      <span class="spacer"></span><button class="btn primary sm admin-only" data-act="lr:new">${icon("plus")}Añadir resultado</button></div>
     <p class="hint" style="margin:-6px 0 14px">Añade aquí los partidos <b>entre otros equipos</b>. Los tuyos se toman automáticamente de la sección <b>Partidos</b> (competición Liga).</p>
-    ${results.length?`<div class="grid" style="gap:8px">${results.map(lrRow).join("")}</div>`
-      :`<div class="card empty" style="padding:30px">${icon("clasificacion")}<b>Sin resultados de otros equipos</b><p>La tabla ya cuenta tus partidos de Liga. Añade los del resto para completarla.</p></div>`}`;
+    ${results.length ? `<div class="grid" style="gap:8px">${results.map(lrRow).join("")}</div>`
+      : `<div class="card empty" style="padding:30px">${icon("clasificacion")}<b>Sin resultados de otros equipos</b><p>La tabla ya cuenta tus partidos de Liga. ${isAdmin()?"Añade los del resto para completarla.":""}</p></div>`}`;
 }
-function lrRow(r){
-  return `<div class="match" data-act="lr:edit" data-id="${r.id}" role="button" tabindex="0" style="grid-template-columns:auto 1fr auto">
+
+function lrRow(r) {
+  const clickable = isAdmin();
+  return `<div class="match ${clickable?"clickable":""}" ${clickable?`data-act="lr:edit" data-id="${r.id}" role="button" tabindex="0"`:""} style="grid-template-columns:auto 1fr auto">
     <div class="jd"><span class="j">${r.jornada||"–"}</span><span class="jl">Jorn.</span></div>
     <div class="mid"><div class="teams" style="font-size:14px">${esc(r.home)} <span class="hint" style="font-weight:600">vs</span> ${esc(r.away)}</div></div>
     <div class="scorebox"><span class="sc">${num(r.hs)}-${num(r.as)}</span></div>
   </div>`;
 }
 
-/* ---------- ESTADÍSTICAS ---------- */
-function renderEstadisticas(v){
-  const agg=playerAgg();
-  const rows=state.players.map(p=>({p,...agg[p.id]}));
-  const rec=teamRecord();
-  const rank=(key)=>rows.filter(r=>r[key]>0).sort((a,b)=>b[key]-a[key]||b.goals-a.goals).slice(0,8);
-  const played=state.matches.filter(isPlayed);
-  const bigWin=played.map(m=>({m,d:num(m.gf)-num(m.ga)})).sort((a,b)=>b.d-a.d)[0];
-  v.innerHTML=sampleBanner()+`
+/* ============================================================
+   ESTADÍSTICAS
+   ============================================================ */
+function renderEstadisticas(v) {
+  const agg = playerAgg();
+  const rows = state.players.map(p => ({p, ...(agg[p.id]||{goals:0,assists:0,apps:0,yellows:0,reds:0,mvp:0})}));
+  const rec = teamRecord();
+  const rank = key => rows.filter(r => r[key]>0).sort((a,b) => b[key]-a[key] || b.goals-a.goals).slice(0,8);
+  const played = state.matches.filter(isPlayed);
+  const bigWin = played.map(m => ({m, d:num(m.gf)-num(m.ga)})).sort((a,b) => b.d-a.d)[0];
+  v.innerHTML = `
     <div class="grid g-stats" style="margin-bottom:16px">
-      ${statTile("Máx. goleador",(rank("goals")[0]?rank("goals")[0].goals:0),(rank("goals")[0]?rank("goals")[0].p.name:"—"),"ball")}
-      ${statTile("Máx. asistente",(rank("assists")[0]?rank("assists")[0].assists:0),(rank("assists")[0]?rank("assists")[0].p.name:"—"),"plantilla")}
-      ${statTile("Porterías a cero",rec.cs,`de ${rec.pj} partidos`,"whistle")}
-      ${statTile("Mejor victoria",bigWin&&bigWin.d>0?`${Math.max(num(bigWin.m.gf),num(bigWin.m.ga))}-${Math.min(num(bigWin.m.gf),num(bigWin.m.ga))}`:"—",bigWin&&bigWin.d>0?"vs "+esc(bigWin.m.opponent):"Sin victorias","estadisticas")}
+      ${statTile("Máx. goleador", (rank("goals")[0]?rank("goals")[0].goals:0), (rank("goals")[0]?rank("goals")[0].p.name:"—"), "ball")}
+      ${statTile("Máx. asistente", (rank("assists")[0]?rank("assists")[0].assists:0), (rank("assists")[0]?rank("assists")[0].p.name:"—"), "plantilla")}
+      ${statTile("Porterías a cero", rec.cs, `de ${rec.pj} partidos`, "whistle")}
+      ${statTile("Mejor victoria", bigWin&&bigWin.d>0?`${Math.max(num(bigWin.m.gf),num(bigWin.m.ga))}-${Math.min(num(bigWin.m.gf),num(bigWin.m.ga))}`:"—", bigWin&&bigWin.d>0?"vs "+esc(bigWin.m.opponent):"Sin victorias", "estadisticas")}
     </div>
     <div class="grid g-2">
-      ${rankCard("Goleadores","goals","goles",rank("goals"),agg)}
-      ${rankCard("Asistencias","assists","asist.",rank("assists"),agg)}
-      ${rankCard("Partidos jugados","apps","PJ",rank("apps"),agg)}
-      ${rankCard("Tarjetas","yellows","",rank("yellows").concat(rows.filter(r=>r.reds>0&&r.yellows===0)).slice(0,8),agg,true)}
+      ${rankCard("Goleadores", "goals", "goles", rank("goals"))}
+      ${rankCard("Asistencias", "assists", "asist.", rank("assists"))}
+      ${rankCard("Partidos jugados", "apps", "PJ", rank("apps"))}
+      ${rankCard("Tarjetas", "yellows", "", rank("yellows").concat(rows.filter(r => r.reds>0 && r.yellows===0)).slice(0,8), true)}
     </div>`;
 }
-function rankCard(title,key,unit,list,agg,cards){
-  const max=Math.max(1,...list.map(r=>r[key]||(r.yellows+r.reds)));
+
+function rankCard(title, key, unit, list, cards) {
+  const max = Math.max(1, ...list.map(r => r[key] || (r.yellows+r.reds)));
   return `<div class="card pad">
     <div class="section-head" style="margin-bottom:10px"><h2>${title}</h2></div>
-    ${list.length?list.map((r,i)=>{
-      const val=cards?(r.yellows+r.reds):r[key];
-      const cls=i===0?"gold":i===1?"silver":i===2?"bronze":"";
-      const label=cards?`<span style="color:var(--draw);font-weight:800">${r.yellows}🟨</span> ${r.reds?`<span style="color:var(--loss);font-weight:800">${r.reds}🟥</span>`:""}`:val+" "+unit;
+    ${list.length ? list.map((r,i) => {
+      const val = cards ? (r.yellows+r.reds) : r[key];
+      const cls = i===0?"gold":i===1?"silver":i===2?"bronze":"";
+      const label = cards ? `<span style="color:var(--draw);font-weight:800">${r.yellows}🟨</span> ${r.reds?`<span style="color:var(--loss);font-weight:800">${r.reds}🟥</span>`:""}` : val+" "+unit;
       return `<div class="bar-row">
         <div class="rk ${cls}">${i+1}</div>
         <div class="who"><b>${esc(r.p.name)}</b><div class="track"><div class="fill" style="width:${Math.round((val/max)*100)}%"></div></div></div>
         <div class="val">${cards?"":val}</div>
       </div>${cards?`<div style="margin:-6px 0 4px 38px;font-size:12px">${label}</div>`:""}`;
-    }).join(""):`<p class="hint">Sin datos todavía.</p>`}
+    }).join("") : `<p class="hint">Sin datos todavía.</p>`}
   </div>`;
 }
 
-/* ---------- AJUSTES ---------- */
-function renderAjustes(v){
-  const s=state.settings;
-  v.innerHTML=`
+/* ============================================================
+   AJUSTES
+   ============================================================ */
+function renderAjustes(v) {
+  const s = state.settings;
+  v.innerHTML = `
+    ${!isAdmin() ? `<div class="banner">${icon("user")}<span>Estás en <b>modo visor</b>. Sólo el admin puede modificar los datos del equipo.</span></div>` : ""}
     <div class="card pad" style="margin-bottom:16px">
       <div class="section-head"><h2>Identidad del equipo</h2></div>
       <form id="settings-form">
         <div class="avatar-pick" style="margin-bottom:16px">
           <div class="prev" id="logo-prev">${s.logo?`<img src="${esc(s.logo)}" alt="">`:`<span>${esc(s.shortName||initials(s.teamName))}</span>`}</div>
-          <div>
+          <div class="admin-only">
             <label class="btn sm">${icon("upload")}Subir escudo<input type="file" accept="image/*" id="logo-input" hidden></label>
             ${s.logo?`<button type="button" class="btn ghost sm" data-act="logo:clear">Quitar</button>`:""}
-            <div class="hint" style="margin-top:6px">PNG o JPG. Se guarda en tu dispositivo.</div>
+            <div class="hint" style="margin-top:6px">PNG o JPG. Se guarda en la base de datos.</div>
           </div>
         </div>
         <div class="frow c2">
-          <label class="f">Nombre del equipo<input name="teamName" value="${esc(s.teamName)}" required></label>
-          <label class="f">Abreviatura (escudo)<input name="shortName" value="${esc(s.shortName)}" maxlength="4" placeholder="Ej. ATP"></label>
+          <label class="f">Nombre del equipo<input name="teamName" value="${esc(s.teamName)}" required ${isAdmin()?"":"disabled"}></label>
+          <label class="f">Abreviatura (escudo)<input name="shortName" value="${esc(s.shortName)}" maxlength="4" placeholder="Ej. ATP" ${isAdmin()?"":"disabled"}></label>
         </div>
         <div class="frow c2" style="margin-top:14px">
-          <label class="f">Nombre de la liga<input name="league" value="${esc(s.league)}"></label>
-          <label class="f">Temporada<input name="season" value="${esc(s.season)}" placeholder="2025–2026"></label>
+          <label class="f">Nombre de la liga<input name="league" value="${esc(s.league)}" ${isAdmin()?"":"disabled"}></label>
+          <label class="f">Temporada<input name="season" value="${esc(s.season)}" placeholder="2025–2026" ${isAdmin()?"":"disabled"}></label>
         </div>
-        <div style="margin-top:18px;display:flex;gap:10px"><button class="btn primary" type="submit">Guardar cambios</button></div>
+        <div style="margin-top:18px;display:flex;gap:10px" class="admin-only"><button class="btn primary" type="submit">Guardar cambios</button></div>
       </form>
     </div>
+
+    <div class="card pad" style="margin-bottom:16px">
+      <div class="section-head"><h2>Historial de cambios</h2><span class="sub">Últimas ${state.changelog.length} acciones</span></div>
+      ${state.changelog.length ? `<div class="log-list">${state.changelog.map(logItem).join("")}</div>` : `<p class="hint">Sin actividad registrada todavía.</p>`}
+    </div>
+
     <div class="card pad" style="margin-bottom:16px">
       <div class="section-head"><h2>Copia de seguridad</h2></div>
-      <p class="hint" style="margin-bottom:14px">Descarga todos tus datos (jugadores, partidos y clasificación) en un archivo. Guárdalo o pásalo a otro dispositivo con Importar.</p>
+      <p class="hint" style="margin-bottom:14px">Descarga todos los datos (jugadores, partidos, clasificación y finanzas) en un archivo. Útil como respaldo.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn" data-act="export">${icon("upload")}Exportar datos</button>
-        <label class="btn">${icon("upload")}Importar datos<input type="file" accept="application/json,.json" id="import-input" hidden></label>
       </div>
     </div>
-    <div class="card pad">
+
+    <div class="card pad admin-only">
       <div class="section-head"><h2 style="color:var(--loss)">Zona de peligro</h2></div>
-      <p class="hint" style="margin-bottom:14px">Borra todos los datos y empieza de cero. Esta acción no se puede deshacer.</p>
+      <p class="hint" style="margin-bottom:14px">Borra <b>todos los datos del servidor</b> (jugadores, partidos, clasificación, finanzas). Esta acción no se puede deshacer.</p>
       <button class="btn danger" data-act="wipe">${icon("trash")}Borrar todo y empezar de cero</button>
     </div>`;
 }
 
-/* ---------- FINANZAS ---------- */
-function renderFinanzas(v){
-  const f=financeStats();
-  const tx=[...state.finance.transactions].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
-  const withFees=state.players.filter(p=>num(p.fee)>0);
-  v.innerHTML=sampleBanner()+`
+function logItem(l) {
+  const when = new Date(l.at).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  const act = l.action || "update";
+  const actLabel = {insert:"nuevo",update:"editado",delete:"borrado"}[act] || act;
+  return `<div class="log-item">
+    <span class="when">${when}</span>
+    <span class="what"><span class="act ${act}">${actLabel}</span>${esc(l.summary || l.entity)}</span>
+    <span class="who">${esc(l.by_email || "—")}</span>
+  </div>`;
+}
+
+/* ============================================================
+   FINANZAS
+   ============================================================ */
+function renderFinanzas(v) {
+  const f = financeStats();
+  const tx = [...state.finance.transactions].sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
+  const withFees = state.players.filter(p => num(p.fee)>0);
+  v.innerHTML = `
     <div class="grid g-stats" style="margin-bottom:16px">
       <div class="card pad stat"><div class="ic">${icon("finanzas")}</div><div class="k">Saldo actual</div>
         <div class="v" style="color:var(--${f.balance<0?"loss":"win"})">${f.balance<0?"−":""}${money(Math.abs(f.balance))}</div><div class="m">Caja del equipo</div></div>
-      ${statTile("Ingresos",money(f.inc),"Cuotas, patrocinios...","plus")}
-      ${statTile("Gastos",money(f.exp),"Material, arbitrajes...","trash")}
-      ${statTile("Pendiente de cobro",money(f.pending),f.pending>0?"Cuotas sin pagar":"Todo al día","clock")}
+      ${statTile("Ingresos", money(f.inc), "Cuotas, patrocinios...", "plus")}
+      ${statTile("Gastos", money(f.exp), "Material, arbitrajes...", "trash")}
+      ${statTile("Pendiente de cobro", money(f.pending), f.pending>0?"Cuotas sin pagar":"Todo al día", "clock")}
     </div>
-    ${state.players.length?`
+    ${state.players.length ? `
     <div class="card pad" style="margin-bottom:16px">
-      <div class="section-head"><h2>Cuotas de jugadores</h2><span class="sub">Controla quién ha pagado</span></div>
-      ${withFees.length?`<div class="tablewrap"><table><thead><tr><th>Jugador</th><th class="n">Cuota</th><th class="n">Pagado</th><th class="n">Pendiente</th><th class="n">Estado</th></tr></thead><tbody>
-        ${state.players.filter(p=>num(p.fee)>0).map(p=>{const fee=num(p.fee),paid=paidFor(p.id),pend=Math.max(0,fee-paid);
+      <div class="section-head"><h2>Cuotas de jugadores</h2><span class="sub">${isAdmin()?"Controla quién ha pagado":"Estado de pagos"}</span></div>
+      ${withFees.length ? `<div class="tablewrap"><table><thead><tr><th>Jugador</th><th class="n">Cuota</th><th class="n">Pagado</th><th class="n">Pendiente</th><th class="n">Estado</th></tr></thead><tbody>
+        ${withFees.map(p => { const fee=num(p.fee), paid=paidFor(p.id), pend=Math.max(0,fee-paid);
           return `<tr><td><div class="teamcell"><span class="mini-crest">${p.number||esc(initials(p.name))}</span>${esc(p.name)}</div></td>
             <td class="n">${money(fee)}</td><td class="n" style="color:var(--win)">${money(paid)}</td>
             <td class="n" style="color:${pend>0?"var(--loss)":"var(--text-faint)"}">${money(pend)}</td>
-            <td class="n">${pend>0?`<button class="btn sm primary" data-act="fee:pay" data-id="${p.id}">Cobrar</button>`:`<span class="tag home">✓ Pagado</span>`}</td></tr>`;}).join("")}
-      </tbody></table></div>`:`<p class="hint">Ningún jugador tiene cuota asignada. Ponla en su ficha (Plantilla → editar → «Cuota de temporada»).</p>`}
-    </div>`:""}
+            <td class="n">${pend>0?`<button class="btn sm primary admin-only" data-act="fee:pay" data-id="${p.id}">Cobrar</button>${!isAdmin()?`<span class="tag away">Pendiente</span>`:""}`:`<span class="tag home">✓ Pagado</span>`}</td></tr>`; }).join("")}
+      </tbody></table></div>` : `<p class="hint">Ningún jugador tiene cuota asignada.${isAdmin()?" Ponla en su ficha (Plantilla → editar → «Cuota de temporada»).":""}</p>`}
+    </div>` : ""}
     <div class="card pad">
       <div class="section-head"><h2>Movimientos</h2><span class="sub">${tx.length} registrado${tx.length===1?"":"s"}</span>
-        <span class="spacer"></span><button class="btn primary sm" data-act="tx:new">${icon("plus")}Nuevo movimiento</button></div>
-      ${tx.length?`<div class="grid" style="gap:8px">${tx.map(txRow).join("")}</div>`
-        :`<div class="empty" style="padding:30px">${icon("finanzas")}<b>Sin movimientos</b><p>Registra ingresos (cuotas, patrocinios) y gastos (equipación, arbitrajes, inscripción...).</p>
-          <button class="btn primary" data-act="tx:new" style="margin:0 auto">${icon("plus")}Nuevo movimiento</button></div>`}
+        <span class="spacer"></span><button class="btn primary sm admin-only" data-act="tx:new">${icon("plus")}Nuevo movimiento</button></div>
+      ${tx.length ? `<div class="grid" style="gap:8px">${tx.map(txRow).join("")}</div>`
+        : `<div class="empty" style="padding:30px">${icon("finanzas")}<b>Sin movimientos</b>
+           <p>${isAdmin()?"Registra ingresos (cuotas, patrocinios) y gastos (equipación, arbitrajes, inscripción...).":"El admin todavía no ha registrado movimientos."}</p>
+           <button class="btn primary admin-only" data-act="tx:new" style="margin:0 auto">${icon("plus")}Nuevo movimiento</button></div>`}
     </div>`;
 }
-function txRow(t){
-  const inc=t.type==="income", pl=t.playerId&&playerById(t.playerId);
-  return `<div class="match" data-act="tx:edit" data-id="${t.id}" role="button" tabindex="0" style="grid-template-columns:auto 1fr auto">
+
+function txRow(t) {
+  const inc = t.type==="income", pl = t.playerId && playerById(t.playerId);
+  const clickable = isAdmin();
+  return `<div class="match ${clickable?"clickable":""}" ${clickable?`data-act="tx:edit" data-id="${t.id}" role="button" tabindex="0"`:""} style="grid-template-columns:auto 1fr auto">
     <div class="jd" style="width:52px"><span class="j" style="font-size:17px">${fmtDay(t.date)}</span><span class="jl">${fmtMon(t.date)}</span></div>
     <div class="mid"><div class="teams" style="font-size:15px">${esc(t.concept||t.category)}</div>
       <div class="meta"><span class="tag ${inc?"home":"away"}">${inc?"Ingreso":"Gasto"}</span><span>${esc(t.category)}</span>${pl?`<span>👤 ${esc(pName(t.playerId))}</span>`:""}</div></div>
@@ -899,31 +1178,37 @@ function txRow(t){
   </div>`;
 }
 
-/* ================= MODALS / FORMS ================= */
-let modalSubmit=null;
-function openModal(title,body,{onSubmit,submitLabel="Guardar",extra="",wide=false,danger=false}={}){
-  modalSubmit=onSubmit||null;
-  $("#modal-root").innerHTML=`<div class="modal-back" data-modal-back>
-    <div class="modal ${wide?"wide":""}" role="dialog" aria-modal="true">
+/* ============================================================
+   Modal genérico
+   ============================================================ */
+let modalSubmit = null;
+function openModal(title, body, {onSubmit, submitLabel="Guardar", extra="", wide=false, narrow=false, danger=false, hideSubmit=false} = {}) {
+  modalSubmit = onSubmit || null;
+  $("#modal-root").innerHTML = `<div class="modal-back" data-modal-back>
+    <div class="modal ${wide?"wide":""}${narrow?"narrow":""}" role="dialog" aria-modal="true">
       <div class="modal-head"><h3>${title}</h3><span class="spacer" style="margin-left:auto"></span>
         <button class="iconbtn" data-act="modal:close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
       <form id="modal-form"><div class="modal-body">${body}</div>
       <div class="modal-foot">${extra}<span class="spacer"></span>
-        <button type="button" class="btn ghost" data-act="modal:close">Cancelar</button>
-        <button type="submit" class="btn primary ${danger?"danger":""}">${submitLabel}</button>
+        <button type="button" class="btn ghost" data-act="modal:close">${hideSubmit?"Cerrar":"Cancelar"}</button>
+        ${hideSubmit?"":`<button type="submit" class="btn primary ${danger?"danger":""}">${submitLabel}</button>`}
       </div></form>
     </div></div>`;
-  const form=$("#modal-form");
-  form.addEventListener("submit",e=>{e.preventDefault();if(modalSubmit)modalSubmit(new FormData(form),form);});
-  const first=form.querySelector("input,select,textarea");if(first)setTimeout(()=>first.focus(),40);
+  const form = $("#modal-form");
+  form.addEventListener("submit", async e => { e.preventDefault(); if (modalSubmit) await modalSubmit(new FormData(form), form); });
+  const first = form.querySelector("input,select,textarea"); if (first) setTimeout(() => first.focus(), 40);
 }
-function closeModal(){$("#modal-root").innerHTML="";modalSubmit=null;}
+function closeModal() { $("#modal-root").innerHTML = ""; modalSubmit = null; }
 
-/* ----- Player form ----- */
-function playerForm(p){
-  const isNew=!p;p=p||{position:"Ala",foot:"Diestro"};
-  const opt=(arr,sel)=>arr.map(o=>`<option ${o===sel?"selected":""}>${o}</option>`).join("");
-  openModal(isNew?"Nuevo jugador":"Editar ficha",`
+/* ============================================================
+   Player form
+   ============================================================ */
+function playerForm(p) {
+  if (!requireAdmin()) return;
+  const isNew = !p;
+  p = p || { position:"Ala", foot:"Diestro" };
+  const opt = (arr, sel) => arr.map(o => `<option ${o===sel?"selected":""}>${o}</option>`).join("");
+  openModal(isNew ? "Nuevo jugador" : "Editar ficha", `
     <input type="hidden" name="id" value="${p.id||""}">
     <input type="hidden" name="photo" id="pf-photo" value="${esc(p.photo||"")}">
     <div class="avatar-pick">
@@ -931,7 +1216,7 @@ function playerForm(p){
       <div>
         <label class="btn sm">${icon("upload")}Subir foto<input type="file" accept="image/*" id="pf-file" hidden></label>
         ${p.photo?`<button type="button" class="btn ghost sm" data-act="pf:clear">Quitar</button>`:""}
-        <div class="hint" style="margin-top:6px">La imagen se reduce y se guarda en tu dispositivo.</div>
+        <div class="hint" style="margin-top:6px">La imagen se reduce y se guarda en el servidor.</div>
       </div>
     </div>
     <div class="frow c2">
@@ -953,26 +1238,36 @@ function playerForm(p){
       <label class="check ${p.captain?"on":""}" style="align-self:end;margin-bottom:1px"><input type="checkbox" name="captain" ${p.captain?"checked":""}>Es el capitán</label>
     </div>
     <label class="f">Notas<textarea name="notes" placeholder="Lesiones, características, disponibilidad...">${esc(p.notes||"")}</textarea></label>
-  `,{submitLabel:isNew?"Crear jugador":"Guardar cambios",onSubmit:(fd)=>{
-    const np={id:fd.get("id")||uid(),name:(fd.get("name")||"").trim(),nick:(fd.get("nick")||"").trim(),
-      number:fd.get("number")===""?"":num(fd.get("number")),position:fd.get("position"),
-      rating:fd.get("rating")===""?"":num(fd.get("rating")),foot:fd.get("foot"),birth:fd.get("birth"),
-      height:fd.get("height")===""?"":num(fd.get("height")),photo:$("#pf-photo").value,
-      fee:fd.get("fee")===""?"":num(fd.get("fee")),
-      captain:fd.get("captain")==="on",notes:(fd.get("notes")||"").trim()};
-    if(!np.name){toast("Escribe el nombre del jugador");return;}
-    if(np.captain)state.players.forEach(x=>x.captain=false);
-    const i=state.players.findIndex(x=>x.id===np.id);
-    if(i>=0)state.players[i]={...state.players[i],...np};else state.players.push(np);
-    save();closeModal();toast("Ficha guardada",true);render();
+  `, { submitLabel: isNew?"Crear jugador":"Guardar cambios", onSubmit: async (fd) => {
+    const np = {
+      id: fd.get("id") || undefined,
+      name: (fd.get("name")||"").trim(), nick: (fd.get("nick")||"").trim(),
+      number: fd.get("number")===""?"":num(fd.get("number")),
+      position: fd.get("position"),
+      rating: fd.get("rating")===""?"":num(fd.get("rating")),
+      foot: fd.get("foot"), birth: fd.get("birth"),
+      height: fd.get("height")===""?"":num(fd.get("height")),
+      photo: $("#pf-photo").value,
+      fee: fd.get("fee")===""?"":num(fd.get("fee")),
+      captain: fd.get("captain")==="on",
+      notes: (fd.get("notes")||"").trim()
+    };
+    if (!np.name) { toast("Escribe el nombre del jugador"); return; }
+    if (np.captain) {
+      const others = state.players.filter(x => x.captain && x.id !== np.id);
+      for (const o of others) await saveEntity("players", {...o, captain:false}, state.players, "player");
+    }
+    const saved = await saveEntity("players", np, state.players, "player");
+    if (saved) { closeModal(); toast("Ficha guardada", true); render(); }
   }});
   bindPhoto("#pf-file","#pf-photo","#pf-prev");
 }
 
-function playerDetail(p){
-  const a=playerAgg()[p.id];
-  const age=p.birth?Math.floor((Date.now()-new Date(p.birth))/(365.25*864e5)):null;
-  openModal("Ficha de jugador",`
+function playerDetail(p) {
+  const a = playerAgg()[p.id] || {goals:0,assists:0,apps:0,yellows:0,reds:0,mvp:0};
+  const age = p.birth ? Math.floor((Date.now() - new Date(p.birth))/(365.25*864e5)) : null;
+  const shareUrl = location.origin + location.pathname + "#player=" + p.id;
+  openModal("Ficha de jugador", `
     <div class="pd-head">
       <div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<span>${p.number||initials(p.name)}</span>`}</div>
       <div>
@@ -987,21 +1282,29 @@ function playerDetail(p){
       ${num(p.fee)>0?pdCell("Cuota",money(paidFor(p.id))+" / "+money(p.fee),true):""}
     </div>
     ${p.notes?`<div><div class="eyebrow" style="margin-bottom:6px">Notas</div><p style="font-size:14px;color:var(--text-dim)">${esc(p.notes)}</p></div>`:""}
-  `,{submitLabel:"Editar ficha",extra:`<button type="button" class="btn danger" data-act="player:del" data-id="${p.id}">${icon("trash")}Eliminar</button>`,
-    onSubmit:()=>{closeModal();playerForm(playerById(p.id));}});
+  `, {
+    hideSubmit: !isAdmin(),
+    submitLabel: "Editar ficha",
+    extra: `<button type="button" class="btn ghost sm" data-act="share:copy" data-url="${esc(shareUrl)}">${icon("share")}Compartir</button>${isAdmin()?`<button type="button" class="btn danger" data-act="player:del" data-id="${p.id}">${icon("trash")}Eliminar</button>`:""}`,
+    onSubmit: () => { closeModal(); playerForm(playerById(p.id)); }
+  });
 }
-function pdCell(t,v,txt){return `<div class="pd-cell"><div class="t">${t}</div><div class="v ${txt?"txt":""}">${esc(v)}</div></div>`;}
 
-/* ----- Match form ----- */
-function matchForm(m){
-  const isNew=!m;
-  m=m||{competition:"Liga",venue:"home",jornada:nextJornada(),date:todayISO(),scorers:[],cards:[],lineup:[],mvp:""};
-  const compOpt=COMPS.map(c=>`<option ${c===m.competition?"selected":""}>${c}</option>`).join("");
-  const rivals=teamNames().filter(n=>n.toLowerCase()!==(state.settings.teamName||"").toLowerCase());
-  const scorerRows=(m.scorers&&m.scorers.length?m.scorers:[{}]).map(scorerRow).join("");
-  const cardRows=(m.cards&&m.cards.length?m.cards:[]).map(cardRow).join("");
-  const lineup=m.lineup||[];
-  openModal(isNew?"Nuevo partido":"Editar partido",`
+function pdCell(t,v,txt) { return `<div class="pd-cell"><div class="t">${t}</div><div class="v ${txt?"txt":""}">${esc(v)}</div></div>`; }
+
+/* ============================================================
+   Match form
+   ============================================================ */
+function matchForm(m) {
+  if (!requireAdmin()) return;
+  const isNew = !m;
+  m = m || { competition:"Liga", venue:"home", jornada:nextJornada(), date:todayISO(), scorers:[], cards:[], lineup:[], mvp:"" };
+  const compOpt = COMPS.map(c => `<option ${c===m.competition?"selected":""}>${c}</option>`).join("");
+  const rivals = teamNames().filter(n => n.toLowerCase() !== (state.settings.teamName||"").toLowerCase());
+  const scorerRows = (m.scorers && m.scorers.length ? m.scorers : [{}]).map(scorerRow).join("");
+  const cardRows = (m.cards && m.cards.length ? m.cards : []).map(cardRow).join("");
+  const lineup = m.lineup || [];
+  openModal(isNew ? "Nuevo partido" : "Editar partido", `
     <input type="hidden" name="id" value="${m.id||""}">
     <div class="frow c3">
       <label class="f">Competición<select name="competition">${compOpt}</select></label>
@@ -1011,7 +1314,7 @@ function matchForm(m){
     <div class="frow c2">
       <label class="f">Condición<select name="venue"><option value="home" ${m.venue==="home"?"selected":""}>Local</option><option value="away" ${m.venue==="away"?"selected":""}>Visitante</option></select></label>
       <label class="f">Rival<input name="opponent" list="rival-list" value="${esc(m.opponent||"")}" placeholder="Nombre del rival" required>
-        <datalist id="rival-list">${rivals.map(r=>`<option value="${esc(r)}">`).join("")}</datalist></label>
+        <datalist id="rival-list">${rivals.map(r => `<option value="${esc(r)}">`).join("")}</datalist></label>
     </div>
     <div class="frow c2">
       <label class="f">Goles a favor<input name="gf" type="number" min="0" value="${m.gf??""}" placeholder="—"></label>
@@ -1029,56 +1332,74 @@ function matchForm(m){
     <div>
       <div class="section-head" style="margin:8px 0 8px"><span class="eyebrow">Tarjetas</span>
         <span class="spacer"></span><button type="button" class="btn ghost sm" data-act="row:add" data-kind="card">${icon("plus")}Añadir</button></div>
-      <div id="cards" style="display:flex;flex-direction:column;gap:8px">${cardRows||`<p class="hint" data-empty>Sin tarjetas.</p>`}</div>
+      <div id="cards" style="display:flex;flex-direction:column;gap:8px">${cardRows || `<p class="hint" data-empty>Sin tarjetas.</p>`}</div>
     </div>
 
-    <label class="f">MVP del partido<select name="mvp"><option value="">— Ninguno —</option>${state.players.map(p=>`<option value="${p.id}" ${m.mvp===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+    <label class="f">MVP del partido<select name="mvp"><option value="">— Ninguno —</option>${state.players.map(p => `<option value="${p.id}" ${m.mvp===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
 
     <div>
       <div class="eyebrow" style="margin-bottom:8px">Convocatoria (jugadores que jugaron)</div>
-      ${state.players.length?`<div class="checks">${state.players.map(p=>`<label class="check ${lineup.includes(p.id)?"on":""}"><input type="checkbox" name="lineup" value="${p.id}" ${lineup.includes(p.id)?"checked":""}>${esc(p.name)}</label>`).join("")}</div>`:`<p class="hint">Añade jugadores en la Plantilla para marcar la convocatoria.</p>`}
+      ${state.players.length ? `<div class="checks">${state.players.map(p => `<label class="check ${lineup.includes(p.id)?"on":""}"><input type="checkbox" name="lineup" value="${p.id}" ${lineup.includes(p.id)?"checked":""}>${esc(p.name)}</label>`).join("")}</div>` : `<p class="hint">Añade jugadores en la Plantilla para marcar la convocatoria.</p>`}
     </div>
     <label class="f">Notas del partido<textarea name="notes" placeholder="Crónica, incidencias...">${esc(m.notes||"")}</textarea></label>
-  `,{wide:true,submitLabel:isNew?"Guardar partido":"Guardar cambios",
-    extra:isNew?"":`<button type="button" class="btn danger" data-act="match:del" data-id="${m.id}">${icon("trash")}Eliminar</button>`,
-    onSubmit:(fd,form)=>{
-      const scorers=[...form.querySelectorAll('[data-row="scorer"]')].map(r=>({
-        playerId:r.querySelector("[name=s_player]").value,goals:num(r.querySelector("[name=s_goals]").value),assists:num(r.querySelector("[name=s_assists]").value)
-      })).filter(s=>s.playerId&&(s.goals||s.assists));
-      const cards=[...form.querySelectorAll('[data-row="card"]')].map(r=>({
-        playerId:r.querySelector("[name=c_player]").value,yellows:num(r.querySelector("[name=c_y]").value),reds:num(r.querySelector("[name=c_r]").value)
-      })).filter(c=>c.playerId&&(c.yellows||c.reds));
-      const lineupSel=[...form.querySelectorAll('[name=lineup]:checked')].map(c=>c.value);
-      const nm={id:fd.get("id")||uid(),competition:fd.get("competition"),jornada:fd.get("jornada")===""?"":num(fd.get("jornada")),
-        date:fd.get("date"),venue:fd.get("venue"),opponent:(fd.get("opponent")||"").trim(),
-        gf:fd.get("gf")===""?"":num(fd.get("gf")),ga:fd.get("ga")===""?"":num(fd.get("ga")),
-        scorers,cards,mvp:fd.get("mvp")||"",lineup:lineupSel,notes:(fd.get("notes")||"").trim()};
-      if(!nm.opponent){toast("Escribe el nombre del rival");return;}
-      const i=state.matches.findIndex(x=>x.id===nm.id);
-      if(i>=0)state.matches[i]=nm;else state.matches.push(nm);
-      save();closeModal();toast("Partido guardado",true);render();
+  `, { wide:true, submitLabel: isNew?"Guardar partido":"Guardar cambios",
+    extra: isNew ? "" : `<button type="button" class="btn danger" data-act="match:del" data-id="${m.id}">${icon("trash")}Eliminar</button>`,
+    onSubmit: async (fd, form) => {
+      const scorers = [...form.querySelectorAll('[data-row="scorer"]')].map(r => ({
+        playerId: r.querySelector("[name=s_player]").value,
+        goals: num(r.querySelector("[name=s_goals]").value),
+        assists: num(r.querySelector("[name=s_assists]").value)
+      })).filter(s => s.playerId && (s.goals || s.assists));
+      const cards = [...form.querySelectorAll('[data-row="card"]')].map(r => ({
+        playerId: r.querySelector("[name=c_player]").value,
+        yellows: num(r.querySelector("[name=c_y]").value),
+        reds: num(r.querySelector("[name=c_r]").value)
+      })).filter(c => c.playerId && (c.yellows || c.reds));
+      const lineupSel = [...form.querySelectorAll('[name=lineup]:checked')].map(c => c.value);
+      const nm = {
+        id: fd.get("id") || undefined,
+        competition: fd.get("competition"),
+        jornada: fd.get("jornada")===""?"":num(fd.get("jornada")),
+        date: fd.get("date"), venue: fd.get("venue"),
+        opponent: (fd.get("opponent")||"").trim(),
+        gf: fd.get("gf")===""?"":num(fd.get("gf")),
+        ga: fd.get("ga")===""?"":num(fd.get("ga")),
+        scorers, cards, mvp: fd.get("mvp")||"", lineup: lineupSel,
+        notes: (fd.get("notes")||"").trim()
+      };
+      if (!nm.opponent) { toast("Escribe el nombre del rival"); return; }
+      const saved = await saveEntity("matches", nm, state.matches, "match");
+      if (saved) { closeModal(); toast("Partido guardado", true); render(); }
     }});
 }
-function nextJornada(){const j=state.matches.filter(m=>m.competition==="Liga").map(m=>num(m.jornada));return j.length?Math.max(...j)+1:1;}
-function scorerRow(s){s=s||{};return `<div class="drow" data-row="scorer">
+
+function nextJornada() {
+  const j = state.matches.filter(m => m.competition==="Liga").map(m => num(m.jornada));
+  return j.length ? Math.max(...j)+1 : 1;
+}
+function scorerRow(s) { s = s||{}; return `<div class="drow" data-row="scorer">
   <select name="s_player">${playerOptions(s.playerId)}</select>
   <input name="s_goals" type="number" min="0" value="${s.goals??""}" placeholder="0">
   <input name="s_assists" type="number" min="0" value="${s.assists??""}" placeholder="0">
-  <button type="button" class="icon-btn" data-act="row:del">✕</button></div>`;}
-function cardRow(c){c=c||{};return `<div class="drow" data-row="card">
+  <button type="button" class="icon-btn" data-act="row:del">✕</button></div>`; }
+function cardRow(c) { c = c||{}; return `<div class="drow" data-row="card">
   <select name="c_player">${playerOptions(c.playerId)}</select>
   <input name="c_y" type="number" min="0" value="${c.yellows??""}" placeholder="🟨" title="Amarillas">
   <input name="c_r" type="number" min="0" value="${c.reds??""}" placeholder="🟥" title="Rojas">
-  <button type="button" class="icon-btn" data-act="row:del">✕</button></div>`;}
-function playerOptions(sel){return `<option value="">— Jugador —</option>`+state.players.map(p=>`<option value="${p.id}" ${p.id===sel?"selected":""}>${esc(p.name)}${p.number?" ("+p.number+")":""}</option>`).join("");}
+  <button type="button" class="icon-btn" data-act="row:del">✕</button></div>`; }
+function playerOptions(sel) { return `<option value="">— Jugador —</option>`+state.players.map(p => `<option value="${p.id}" ${p.id===sel?"selected":""}>${esc(p.name)}${p.number?" ("+p.number+")":""}</option>`).join(""); }
 
-/* ----- League result form ----- */
-function lrForm(r){
-  const isNew=!r;r=r||{jornada:"",home:"",away:"",hs:"",as:""};
-  const names=teamNames();
-  openModal(isNew?"Resultado de la liga":"Editar resultado",`
+/* ============================================================
+   League result form
+   ============================================================ */
+function lrForm(r) {
+  if (!requireAdmin()) return;
+  const isNew = !r;
+  r = r || { jornada:"", home:"", away:"", hs:"", as:"" };
+  const names = teamNames();
+  openModal(isNew ? "Resultado de la liga" : "Editar resultado", `
     <input type="hidden" name="id" value="${r.id||""}">
-    <datalist id="team-list">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+    <datalist id="team-list">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist>
     <label class="f">Jornada<input name="jornada" type="number" min="0" value="${r.jornada??""}"></label>
     <div class="frow c2">
       <label class="f">Equipo local<input name="home" list="team-list" value="${esc(r.home||"")}" required></label>
@@ -1089,163 +1410,392 @@ function lrForm(r){
       <label class="f">Goles visitante<input name="as" type="number" min="0" value="${r.as??""}" required></label>
     </div>
     <p class="hint">Recuerda: aquí van partidos entre <b>otros equipos</b>. Los tuyos ya cuentan desde la sección Partidos.</p>
-  `,{submitLabel:isNew?"Añadir":"Guardar",extra:isNew?"":`<button type="button" class="btn danger" data-act="lr:del" data-id="${r.id}">${icon("trash")}Eliminar</button>`,
-    onSubmit:(fd)=>{
-      const nr={id:fd.get("id")||uid(),jornada:fd.get("jornada")===""?"":num(fd.get("jornada")),
-        home:(fd.get("home")||"").trim(),away:(fd.get("away")||"").trim(),hs:num(fd.get("hs")),as:num(fd.get("as"))};
-      if(!nr.home||!nr.away){toast("Indica los dos equipos");return;}
-      const i=state.leagueResults.findIndex(x=>x.id===nr.id);
-      if(i>=0)state.leagueResults[i]=nr;else state.leagueResults.push(nr);
-      save();closeModal();toast("Resultado guardado",true);render();
+  `, { submitLabel: isNew?"Añadir":"Guardar",
+    extra: isNew ? "" : `<button type="button" class="btn danger" data-act="lr:del" data-id="${r.id}">${icon("trash")}Eliminar</button>`,
+    onSubmit: async (fd) => {
+      const nr = {
+        id: fd.get("id") || undefined,
+        jornada: fd.get("jornada")===""?"":num(fd.get("jornada")),
+        home: (fd.get("home")||"").trim(), away: (fd.get("away")||"").trim(),
+        hs: num(fd.get("hs")), as: num(fd.get("as"))
+      };
+      if (!nr.home || !nr.away) { toast("Indica los dos equipos"); return; }
+      const saved = await saveEntity("league_results", nr, state.leagueResults, "lr");
+      if (saved) { closeModal(); toast("Resultado guardado", true); render(); }
     }});
 }
 
-/* ----- Transaction form ----- */
-function txForm(t,preset){
-  const isNew=!t;
-  t=t||Object.assign({type:"expense",category:"Material",date:todayISO(),concept:"",amount:"",playerId:""},preset||{});
-  const cats=t.type==="income"?CAT_IN:CAT_OUT;
-  openModal(isNew?"Nuevo movimiento":"Editar movimiento",`
+/* ============================================================
+   Transaction form
+   ============================================================ */
+function txForm(t, preset) {
+  if (!requireAdmin()) return;
+  const isNew = !t;
+  t = t || Object.assign({type:"expense", category:"Material", date:todayISO(), concept:"", amount:"", playerId:""}, preset||{});
+  const cats = t.type==="income" ? CAT_IN : CAT_OUT;
+  openModal(isNew ? "Nuevo movimiento" : "Editar movimiento", `
     <input type="hidden" name="id" value="${t.id||""}">
     <div class="frow c2">
       <label class="f">Tipo<select name="tx_type"><option value="expense" ${t.type==="expense"?"selected":""}>💸 Gasto</option><option value="income" ${t.type==="income"?"selected":""}>💰 Ingreso</option></select></label>
-      <label class="f">Categoría<select name="category" id="tx_category">${cats.map(c=>`<option ${c===t.category?"selected":""}>${c}</option>`).join("")}</select></label>
+      <label class="f">Categoría<select name="category" id="tx_category">${cats.map(c => `<option ${c===t.category?"selected":""}>${c}</option>`).join("")}</select></label>
     </div>
     <label class="f">Concepto<input name="concept" value="${esc(t.concept||"")}" placeholder="Ej. Camisetas, arbitraje jornada 4..." required></label>
     <div class="frow c2">
       <label class="f">Importe (€)<input name="amount" type="number" min="0" step="0.01" value="${t.amount??""}" placeholder="0,00" required></label>
       <label class="f">Fecha<input name="date" type="date" value="${esc(t.date||"")}"></label>
     </div>
-    <label class="f">Jugador relacionado (opcional)<select name="playerId"><option value="">— Ninguno —</option>${state.players.map(p=>`<option value="${p.id}" ${t.playerId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+    <label class="f">Jugador relacionado (opcional)<select name="playerId"><option value="">— Ninguno —</option>${state.players.map(p => `<option value="${p.id}" ${t.playerId===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
     <p class="hint">Vincula un jugador cuando el movimiento sea su cuota o una sanción suya.</p>
-  `,{submitLabel:isNew?"Guardar":"Guardar cambios",extra:isNew?"":`<button type="button" class="btn danger" data-act="tx:del" data-id="${t.id}">${icon("trash")}Eliminar</button>`,
-    onSubmit:(fd)=>{
-      const nt={id:fd.get("id")||uid(),type:fd.get("tx_type"),category:fd.get("category"),
-        concept:(fd.get("concept")||"").trim(),amount:num(fd.get("amount")),date:fd.get("date"),playerId:fd.get("playerId")||""};
-      if(!nt.concept){toast("Escribe el concepto");return;}
-      if(!(nt.amount>0)){toast("Indica un importe válido");return;}
-      const i=state.finance.transactions.findIndex(x=>x.id===nt.id);
-      if(i>=0)state.finance.transactions[i]=nt;else state.finance.transactions.push(nt);
-      save();closeModal();toast("Movimiento guardado",true);render();
+  `, { submitLabel: isNew?"Guardar":"Guardar cambios",
+    extra: isNew ? "" : `<button type="button" class="btn danger" data-act="tx:del" data-id="${t.id}">${icon("trash")}Eliminar</button>`,
+    onSubmit: async (fd) => {
+      const nt = {
+        id: fd.get("id") || undefined,
+        type: fd.get("tx_type"), category: fd.get("category"),
+        concept: (fd.get("concept")||"").trim(),
+        amount: num(fd.get("amount")), date: fd.get("date"),
+        playerId: fd.get("playerId") || ""
+      };
+      if (!nt.concept) { toast("Escribe el concepto"); return; }
+      if (!(nt.amount > 0)) { toast("Indica un importe válido"); return; }
+      const saved = await saveEntity("transactions", nt, state.finance.transactions, "tx");
+      if (saved) { closeModal(); toast("Movimiento guardado", true); render(); }
     }});
 }
 
-/* ----- Confirm ----- */
-function confirmModal(title,msg,onYes,yesLabel="Eliminar"){
-  openModal(title,`<p style="font-size:14px;color:var(--text-dim)">${msg}</p>`,{submitLabel:yesLabel,danger:true,onSubmit:()=>{onYes();}});
-}
-
-/* ---------- Photo handling ---------- */
-function bindPhoto(fileSel,hiddenSel,prevSel){
-  const f=$(fileSel);if(!f)return;
-  f.addEventListener("change",e=>{
-    const file=e.target.files[0];if(!file)return;
-    downscale(file,420,data=>{$(hiddenSel).value=data;const pv=$(prevSel);if(pv)pv.innerHTML=`<img src="${data}" alt="">`;});
+/* ============================================================
+   Confirm
+   ============================================================ */
+function confirmModal(title, msg, onYes, yesLabel="Eliminar") {
+  openModal(title, `<p style="font-size:14px;color:var(--text-dim)">${msg}</p>`, {
+    submitLabel: yesLabel, danger: true, onSubmit: async () => { await onYes(); }
   });
 }
-function downscale(file,maxSize,cb){
-  const r=new FileReader();
-  r.onload=()=>{const img=new Image();img.onload=()=>{
-    let{width:w,height:h}=img;const scale=Math.min(1,maxSize/Math.max(w,h));w=Math.round(w*scale);h=Math.round(h*scale);
-    const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
-    try{cb(c.toDataURL("image/jpeg",0.82));}catch(e){cb(r.result);}
-  };img.onerror=()=>cb(r.result);img.src=r.result;};
+
+/* ============================================================
+   Photo handling
+   ============================================================ */
+function bindPhoto(fileSel, hiddenSel, prevSel) {
+  const f = $(fileSel); if (!f) return;
+  f.addEventListener("change", e => {
+    const file = e.target.files[0]; if (!file) return;
+    downscale(file, 420, data => { $(hiddenSel).value = data; const pv = $(prevSel); if (pv) pv.innerHTML = `<img src="${data}" alt="">`; });
+  });
+}
+function downscale(file, maxSize, cb) {
+  const r = new FileReader();
+  r.onload = () => { const img = new Image(); img.onload = () => {
+    let {width:w, height:h} = img; const scale = Math.min(1, maxSize/Math.max(w,h));
+    w = Math.round(w*scale); h = Math.round(h*scale);
+    const c = document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h);
+    try { cb(c.toDataURL("image/jpeg", 0.82)); } catch(e) { cb(r.result); }
+  }; img.onerror = () => cb(r.result); img.src = r.result; };
   r.readAsDataURL(file);
 }
 
-/* ---------- Export / Import ---------- */
-function exportData(){
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);const a=document.createElement("a");
-  const nm=(state.settings.teamName||"equipo").replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-").toLowerCase();
-  a.href=url;a.download=`${nm}-${todayISO()}.json`;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);toast("Copia exportada",true);
-}
-function importData(file){
-  const r=new FileReader();
-  r.onload=()=>{try{const data=JSON.parse(r.result);
-    if(!data||!data.settings||!Array.isArray(data.players)){toast("Archivo no válido");return;}
-    confirmModal("Importar datos","Se sustituirán todos los datos actuales por los del archivo. ¿Continuar?",()=>{
-      state=migrate(data);state.settings.isSample=false;save();closeModal();toast("Datos importados",true);render();
-    },"Importar");
-  }catch(e){toast("No se pudo leer el archivo");}};
-  r.readAsText(file);
-}
-
-/* ---------- Toast ---------- */
-let toastT;
-function toast(msg,ok){
-  const el=document.createElement("div");el.className="toast"+(ok?" ok":"");el.textContent=msg;
-  $("#toast-root").appendChild(el);clearTimeout(toastT);
-  setTimeout(()=>{el.style.opacity="0";el.style.transition="opacity .3s";setTimeout(()=>el.remove(),300);},2200);
+/* ============================================================
+   Export
+   ============================================================ */
+function exportData() {
+  const dump = {
+    settings: state.settings, players: state.players, matches: state.matches,
+    leagueResults: state.leagueResults, finance: { transactions: state.finance.transactions },
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(dump,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob); const a = document.createElement("a");
+  const nm = (state.settings.teamName||"equipo").replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-").toLowerCase();
+  a.href = url; a.download = `${nm}-${todayISO()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast("Copia exportada", true);
 }
 
-/* ---------- Theme ---------- */
-function initTheme(){const t=localStorage.getItem(TKEY);if(t)document.documentElement.setAttribute("data-theme",t);}
-function toggleTheme(){
-  const cur=document.documentElement.getAttribute("data-theme");
-  const sysDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches;
-  const now=cur?cur:(sysDark?"dark":"light");
-  const next=now==="dark"?"light":"dark";
-  document.documentElement.setAttribute("data-theme",next);localStorage.setItem(TKEY,next);
+/* ============================================================
+   Toast
+   ============================================================ */
+function toast(msg, ok, err) {
+  const el = document.createElement("div"); el.className = "toast" + (ok?" ok":"") + (err?" err":"");
+  el.textContent = msg; $("#toast-root").appendChild(el);
+  setTimeout(() => { el.style.opacity="0"; el.style.transition="opacity .3s"; setTimeout(() => el.remove(), 300); }, 2400);
 }
 
-/* ---------- Events ---------- */
-document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-act]");if(!t)return;
-  const act=t.dataset.act,id=t.dataset.id;
-  switch(act){
-    case"nav":go(t.dataset.view);break;
-    case"theme":toggleTheme();break;
-    case"modal:close":closeModal();break;
-    case"export":exportData();break;
-    case"player:new":playerForm(null);break;
-    case"player:view":playerDetail(playerById(id));break;
-    case"player:del":{const p=playerById(id);closeModal();confirmModal("Eliminar jugador",`¿Seguro que quieres eliminar la ficha de <b>${esc(p.name)}</b>? Sus estadísticas en partidos se conservan pero quedarán sin nombre.`,()=>{state.players=state.players.filter(x=>x.id!==id);save();closeModal();toast("Jugador eliminado");render();});break;}
-    case"match:new":matchForm(null);break;
-    case"match:edit":matchForm(state.matches.find(x=>x.id===id));break;
-    case"match:del":confirmModal("Eliminar partido","¿Seguro que quieres eliminar este partido?",()=>{state.matches=state.matches.filter(x=>x.id!==id);save();closeModal();toast("Partido eliminado");render();});break;
-    case"lr:new":lrForm(null);break;
-    case"lr:edit":lrForm(state.leagueResults.find(x=>x.id===id));break;
-    case"lr:del":confirmModal("Eliminar resultado","¿Eliminar este resultado de la liga?",()=>{state.leagueResults=state.leagueResults.filter(x=>x.id!==id);save();closeModal();toast("Resultado eliminado");render();});break;
-    case"tx:new":txForm(null);break;
-    case"tx:edit":txForm(state.finance.transactions.find(x=>x.id===id));break;
-    case"tx:del":confirmModal("Eliminar movimiento","¿Eliminar este movimiento de la caja?",()=>{state.finance.transactions=state.finance.transactions.filter(x=>x.id!==id);save();closeModal();toast("Movimiento eliminado");render();});break;
-    case"fee:pay":{const p=playerById(id);const pend=Math.max(0,num(p.fee)-paidFor(id));txForm(null,{type:"income",category:"Cuota",playerId:id,amount:pend||num(p.fee),concept:"Cuota "+p.name});break;}
-    case"wipe":confirmModal("Empezar de cero","Se borrarán <b>todos</b> los datos (jugadores, partidos, clasificación y finanzas). Esta acción no se puede deshacer.",()=>{state={settings:{teamName:"Mi Equipo FS",shortName:"",logo:"",league:"Liga",season:"2025–2026",isSample:false},players:[],matches:[],leagueResults:[],finance:{transactions:[]}};save();closeModal();toast("Todo listo para empezar",true);go("ajustes");},"Borrar todo");break;
-    case"row:add":{const kind=t.dataset.kind;const box=$("#"+(kind==="scorer"?"scorers":"cards"));const em=box.querySelector("[data-empty]");if(em)em.remove();box.insertAdjacentHTML("beforeend",kind==="scorer"?scorerRow():cardRow());break;}
-    case"row:del":{const row=t.closest(".drow");const box=row.parentElement;row.remove();if(box.id==="cards"&&!box.children.length)box.innerHTML=`<p class="hint" data-empty>Sin tarjetas.</p>`;break;}
-    case"pf:clear":$("#pf-photo").value="";$("#pf-prev").innerHTML=`<span>?</span>`;t.remove();break;
-    case"logo:clear":state.settings.logo="";save();render();break;
+/* ============================================================
+   Theme
+   ============================================================ */
+function initTheme() { const t = localStorage.getItem(TKEY); if (t) document.documentElement.setAttribute("data-theme", t); }
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme:dark)").matches;
+  const now = cur ? cur : (sysDark ? "dark" : "light");
+  const next = now === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem(TKEY, next);
+}
+
+/* ============================================================
+   Auth modal (login / registro / reset)
+   ============================================================ */
+let authTab = "login";
+function openAuth(tab) {
+  authTab = tab || "login";
+  renderAuthModal();
+}
+function renderAuthModal() {
+  const isLogin = authTab === "login";
+  const isRegister = authTab === "register";
+  const isReset = authTab === "reset";
+  const title = isLogin ? "Iniciar sesión" : (isRegister ? "Crear cuenta" : "Recuperar contraseña");
+  const body = `
+    <div class="tabs">
+      <button type="button" class="${isLogin?"on":""}" data-act="auth:tab" data-tab="login">Entrar</button>
+      <button type="button" class="${isRegister?"on":""}" data-act="auth:tab" data-tab="register">Registrarme</button>
+    </div>
+    <label class="f">Email<input name="email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label>
+    ${isReset ? "" : `<label class="f">Contraseña<input name="password" type="password" required autocomplete="${isLogin?"current-password":"new-password"}" minlength="8" placeholder="Mínimo 8 caracteres"></label>`}
+    ${isRegister ? `<p class="hint">Recibirás un email de confirmación. Sin confirmar el email no podrás entrar.</p>` : ""}
+    ${isLogin ? `<p class="hint" style="text-align:right"><button type="button" class="btn ghost sm" data-act="auth:tab" data-tab="reset" style="padding:0">¿Olvidaste la contraseña?</button></p>` : ""}
+    ${isReset ? `<p class="hint">Te enviaremos un enlace por email para elegir una nueva contraseña.</p>` : ""}
+  `;
+  const submitLabel = isLogin ? "Entrar" : (isRegister ? "Registrarme" : "Enviar enlace");
+  openModal(title, body, { narrow:true, submitLabel, onSubmit: async (fd) => {
+    const email = (fd.get("email")||"").trim();
+    const password = fd.get("password") || "";
+    try {
+      if (isLogin) {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        closeModal(); toast("Sesión iniciada", true);
+      } else if (isRegister) {
+        const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) throw error;
+        closeModal();
+        openModal("Revisa tu correo", `<p style="font-size:14px;color:var(--text-dim)">Te hemos enviado un email de confirmación a <b>${esc(email)}</b>. Ábrelo y pulsa el enlace para activar tu cuenta.</p><p class="hint">Si no lo ves, mira en spam.</p>`, { hideSubmit:true });
+      } else {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+        if (error) throw error;
+        closeModal();
+        openModal("Correo enviado", `<p style="font-size:14px;color:var(--text-dim)">Si el correo <b>${esc(email)}</b> está registrado, te llega un enlace para elegir una nueva contraseña.</p>`, { hideSubmit:true });
+      }
+    } catch(e) {
+      toast(e.message || "Error de autenticación", false, true);
+    }
+  }});
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  toast("Sesión cerrada", true);
+}
+
+/* ============================================================
+   Deep link a jugador
+   ============================================================ */
+function handleDeepLink() {
+  const h = location.hash.slice(1);
+  const m = h.match(/^player=(.+)$/);
+  if (m) {
+    const p = playerById(m[1]);
+    if (p) { view = "plantilla"; render(); playerDetail(p); }
   }
-  if(t.hasAttribute("data-modal-back")&&e.target===t)closeModal();
-});
-document.addEventListener("mousedown",e=>{const b=e.target.closest("[data-modal-back]");if(b&&e.target===b)closeModal();});
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape")closeModal();
-  if(e.key==="Enter"&&(e.target.classList&&e.target.classList.contains("match"))){e.target.click();}
-});
-document.addEventListener("change",e=>{
-  if(e.target.id==="logo-input"){const f=e.target.files[0];if(f)downscale(f,300,d=>{state.settings.logo=d;save();render();toast("Escudo actualizado",true);});}
-  if(e.target.id==="import-input"){const f=e.target.files[0];if(f)importData(f);e.target.value="";}
-  if(e.target.name==="tx_type"){const sel=document.getElementById("tx_category");if(sel){const cats=e.target.value==="income"?CAT_IN:CAT_OUT;sel.innerHTML=cats.map(c=>`<option>${c}</option>`).join("");}}
-  const chk=e.target.closest(".check");if(chk&&e.target.type==="checkbox")chk.classList.toggle("on",e.target.checked);
-});
-document.addEventListener("submit",e=>{
-  if(e.target.id==="settings-form"){e.preventDefault();const fd=new FormData(e.target);
-    state.settings.teamName=(fd.get("teamName")||"").trim()||"Mi Equipo";
-    state.settings.shortName=(fd.get("shortName")||"").trim();
-    state.settings.league=(fd.get("league")||"").trim();
-    state.settings.season=(fd.get("season")||"").trim();
-    state.settings.isSample=false;save();toast("Cambios guardados",true);render();}
-});
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h)&&h!==view){view=h;render();}});
+}
 
-/* ---------- Go ---------- */
-initTheme();
-render();
-})();
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast("Enlace copiado", true); }
+  catch(e) { toast("No se pudo copiar el enlace", false, true); }
+}
+
+/* ============================================================
+   Eventos
+   ============================================================ */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  const act = t.dataset.act, id = t.dataset.id;
+  switch(act) {
+    case "nav": go(t.dataset.view); break;
+    case "theme": toggleTheme(); break;
+    case "modal:close": closeModal(); break;
+    case "export": exportData(); break;
+
+    case "auth:open": openAuth("login"); break;
+    case "auth:tab": authTab = t.dataset.tab; renderAuthModal(); break;
+    case "auth:logout": await logout(); break;
+
+    case "player:new": playerForm(null); break;
+    case "player:view": playerDetail(playerById(id)); break;
+    case "player:del": {
+      const p = playerById(id); closeModal();
+      confirmModal("Eliminar jugador", `¿Seguro que quieres eliminar la ficha de <b>${esc(p.name)}</b>?`, async () => {
+        const ok = await deleteEntity("players", id, state.players, "Jugador: "+p.name);
+        if (ok) { closeModal(); toast("Jugador eliminado"); render(); }
+      }); break;
+    }
+
+    case "match:new": matchForm(null); break;
+    case "match:edit": matchForm(state.matches.find(x => x.id===id)); break;
+    case "match:del": {
+      const mm = state.matches.find(x => x.id===id);
+      confirmModal("Eliminar partido", "¿Seguro que quieres eliminar este partido?", async () => {
+        const ok = await deleteEntity("matches", id, state.matches, summarize("match", mm||{}));
+        if (ok) { closeModal(); closeModal(); toast("Partido eliminado"); render(); }
+      }); break;
+    }
+
+    case "lr:new": lrForm(null); break;
+    case "lr:edit": lrForm(state.leagueResults.find(x => x.id===id)); break;
+    case "lr:del": {
+      const rr = state.leagueResults.find(x => x.id===id);
+      confirmModal("Eliminar resultado", "¿Eliminar este resultado de la liga?", async () => {
+        const ok = await deleteEntity("league_results", id, state.leagueResults, summarize("lr", rr||{}));
+        if (ok) { closeModal(); closeModal(); toast("Resultado eliminado"); render(); }
+      }); break;
+    }
+
+    case "tx:new": txForm(null); break;
+    case "tx:edit": txForm(state.finance.transactions.find(x => x.id===id)); break;
+    case "tx:del": {
+      const tt = state.finance.transactions.find(x => x.id===id);
+      confirmModal("Eliminar movimiento", "¿Eliminar este movimiento de la caja?", async () => {
+        const ok = await deleteEntity("transactions", id, state.finance.transactions, summarize("tx", tt||{}));
+        if (ok) { closeModal(); closeModal(); toast("Movimiento eliminado"); render(); }
+      }); break;
+    }
+
+    case "fee:pay": {
+      const p = playerById(id);
+      const pend = Math.max(0, num(p.fee) - paidFor(id));
+      txForm(null, { type:"income", category:"Cuota", playerId:id, amount:pend||num(p.fee), concept:"Cuota "+p.name });
+      break;
+    }
+
+    case "wipe":
+      confirmModal("Empezar de cero", "Se borrarán <b>todos</b> los datos del servidor (jugadores, partidos, clasificación y finanzas). Esta acción no se puede deshacer.", async () => {
+        const ok = await wipeAll();
+        if (ok) { closeModal(); toast("Todo listo para empezar", true); go("ajustes"); }
+      }, "Borrar todo");
+      break;
+
+    case "row:add": {
+      const kind = t.dataset.kind;
+      const box = $("#"+(kind==="scorer"?"scorers":"cards"));
+      const em = box.querySelector("[data-empty]"); if (em) em.remove();
+      box.insertAdjacentHTML("beforeend", kind==="scorer" ? scorerRow() : cardRow());
+      break;
+    }
+    case "row:del": {
+      const row = t.closest(".drow"); const box = row.parentElement; row.remove();
+      if (box.id==="cards" && !box.children.length) box.innerHTML = `<p class="hint" data-empty>Sin tarjetas.</p>`;
+      break;
+    }
+
+    case "pf:clear": $("#pf-photo").value = ""; $("#pf-prev").innerHTML = `<span>?</span>`; t.remove(); break;
+    case "logo:clear": {
+      if (!requireAdmin()) break;
+      const s = {...state.settings, logo:""};
+      const ok = await saveSettings(s); if (ok) { render(); toast("Escudo quitado", true); }
+      break;
+    }
+
+    case "share:copy": copyText(t.dataset.url); break;
+  }
+  if (t.hasAttribute("data-modal-back") && e.target === t) closeModal();
+});
+
+document.addEventListener("mousedown", e => { const b = e.target.closest("[data-modal-back]"); if (b && e.target === b) closeModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+  if (e.key === "Enter" && (e.target.classList && e.target.classList.contains("match") && e.target.classList.contains("clickable"))) { e.target.click(); }
+});
+
+document.addEventListener("change", async e => {
+  if (e.target.id === "logo-input") {
+    if (!requireAdmin()) return;
+    const f = e.target.files[0];
+    if (f) downscale(f, 300, async d => {
+      const s = {...state.settings, logo:d};
+      const ok = await saveSettings(s); if (ok) { render(); toast("Escudo actualizado", true); }
+    });
+  }
+  if (e.target.name === "tx_type") {
+    const sel = document.getElementById("tx_category");
+    if (sel) { const cats = e.target.value==="income" ? CAT_IN : CAT_OUT; sel.innerHTML = cats.map(c => `<option>${c}</option>`).join(""); }
+  }
+  const chk = e.target.closest(".check");
+  if (chk && e.target.type === "checkbox") chk.classList.toggle("on", e.target.checked);
+});
+
+document.addEventListener("submit", async e => {
+  if (e.target.id === "settings-form") {
+    e.preventDefault();
+    if (!requireAdmin()) return;
+    const fd = new FormData(e.target);
+    const ns = { ...state.settings,
+      teamName: (fd.get("teamName")||"").trim() || "Mi Equipo",
+      shortName: (fd.get("shortName")||"").trim(),
+      league: (fd.get("league")||"").trim(),
+      season: (fd.get("season")||"").trim()
+    };
+    const ok = await saveSettings(ns);
+    if (ok) { toast("Cambios guardados", true); render(); }
+  }
+});
+
+window.addEventListener("hashchange", () => {
+  const raw = location.hash.slice(1);
+  if (/^player=/.test(raw)) { handleDeepLink(); return; }
+  const h = raw.split("=")[0].split("/")[0];
+  if (NAV.some(n => n[0]===h) && h !== view) { view = h; render(); }
+});
+
+/* ============================================================
+   Boot
+   ============================================================ */
+async function boot() {
+  initTheme();
+
+  // Session inicial
+  const { data: { session: s } } = await sb.auth.getSession();
+  session = s;
+  await refreshAdminFlag();
+
+  // Reaccionar a cambios de sesión
+  sb.auth.onAuthStateChange(async (_ev, s2) => {
+    session = s2; await refreshAdminFlag();
+    render();
+  });
+
+  // Cargar datos
+  try {
+    await loadAll();
+  } catch(e) {
+    document.getElementById("boot").innerHTML = `
+      <div class="setup-screen">
+        <h1>❌ Error al cargar datos</h1>
+        <p>No he podido conectar con Supabase. Comprueba:</p>
+        <ol>
+          <li>Que las claves <b>SUPABASE_URL</b> y <b>SUPABASE_ANON_KEY</b> son correctas.</li>
+          <li>Que has ejecutado <b>schema.sql</b> en el editor SQL.</li>
+          <li>Que el proyecto de Supabase no está pausado.</li>
+        </ol>
+        <p style="margin-top:14px;color:var(--loss);font-size:12.5px;font-family:var(--font-num)">${esc(e.message||String(e))}</p>
+      </div>`;
+    return;
+  }
+
+  // Realtime
+  subscribeRealtime();
+
+  // Render inicial
+  document.getElementById("app").style.display = "";
+  document.getElementById("boot").classList.add("gone");
+  setTimeout(() => document.getElementById("boot").remove(), 400);
+  render();
+
+  // Deep link inicial
+  if (/^player=/.test(location.hash.slice(1))) handleDeepLink();
+}
+
+boot();
 </script>
-
 </body>
 </html>
