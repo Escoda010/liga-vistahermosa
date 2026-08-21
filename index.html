@@ -223,6 +223,7 @@ body:not(.is-admin) .admin-only{display:none !important}
 .pcard .pstats .n{font-family:var(--font-num);font-size:17px;font-weight:800;display:block;line-height:1}
 .pcard .pstats .t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-faint)}
 .pcard .capt{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;color:var(--draw)}
+.pcard.you{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 
 /* Table */
 .tablewrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line)}
@@ -526,6 +527,12 @@ const isLogged = () => !!session;
 const currentEmail = () => session?.user?.email || "";
 let __isAdminCache = false;
 const isAdmin = () => __isAdminCache;
+const linkedPlayer = () => {
+  if (!session) return null;
+  const e = currentEmail().toLowerCase();
+  if (!e) return null;
+  return state.players.find(p => (p.email||"").toLowerCase() === e) || null;
+};
 
 async function refreshAdminFlag() {
   if (!session) { __isAdminCache = false; return; }
@@ -731,6 +738,7 @@ function computeStandings() {
     a.pj++; b.pj++; a.gf+=ga; a.gc+=gb; b.gf+=gb; b.gc+=ga;
     if (ga>gb) { a.g++; b.p++; } else if (ga<gb) { a.p++; b.g++; } else { a.e++; b.e++; } };
   ensure(own);
+  (state.settings.teams || []).forEach(n => ensure(n));
   state.matches.filter(m => m.competition==="Liga" && isPlayed(m)).sort(byDateAsc).forEach(m => {
     const rival = (m.opponent||"Rival").trim();
     add(own, rival, m.gf, m.ga);
@@ -750,6 +758,7 @@ function computeStandings() {
 function teamNames() {
   const set = new Set();
   const own = (state.settings.teamName||"").trim(); if (own) set.add(own);
+  (state.settings.teams||[]).forEach(n => { if ((n||"").trim()) set.add(n.trim()); });
   state.matches.forEach(m => { if ((m.opponent||"").trim()) set.add(m.opponent.trim()); });
   state.leagueResults.forEach(r => { if ((r.home||"").trim()) set.add(r.home.trim()); if ((r.away||"").trim()) set.add(r.away.trim()); });
   return [...set].sort((a,b) => a.localeCompare(b));
@@ -806,10 +815,14 @@ function updateAuthUI() {
   if (!isLogged()) {
     el.innerHTML = `<button class="btn sm" data-act="auth:open">${icon("user")}Iniciar sesión</button>`;
   } else {
+    const lp = linkedPlayer();
     const badge = isAdmin()
       ? `<span class="role-badge admin"><span class="dot"></span>Admin</span>`
-      : `<span class="role-badge viewer"><span class="dot"></span>Visor</span>`;
-    el.innerHTML = `${badge}<span class="who">${esc(currentEmail())}</span><button class="iconbtn" data-act="auth:logout" title="Cerrar sesión">${icon("logout")}</button>`;
+      : (lp
+        ? `<span class="role-badge admin"><span class="dot"></span>Jugador</span>`
+        : `<span class="role-badge viewer"><span class="dot"></span>Visor</span>`);
+    const who = lp ? `Hola, ${esc(lp.name.split(" ")[0])}` : esc(currentEmail());
+    el.innerHTML = `${badge}<span class="who">${who}</span><button class="iconbtn" data-act="auth:logout" title="Cerrar sesión">${icon("logout")}</button>`;
   }
 }
 
@@ -933,8 +946,11 @@ function renderPlantilla(v) {
 }
 
 function playerCard(p, a) {
-  return `<button class="pcard" data-act="player:view" data-id="${p.id}">
+  const lp = linkedPlayer();
+  const isYou = lp && lp.id === p.id;
+  return `<button class="pcard ${isYou?"you":""}" data-act="player:view" data-id="${p.id}">
     ${p.captain?`<span class="capt">◆ CAPITÁN</span>`:""}
+    ${isYou?`<span class="capt" style="left:auto;right:10px;transform:none;color:var(--accent)">◉ TÚ</span>`:""}
     <div class="top">
       <div class="badge"><span class="rating">${p.rating||"–"}</span><span class="ppos">${esc(shortPos(p.position))}</span></div>
       <div class="photo">${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<span class="dorsal">${p.number||initials(p.name)}</span>`}</div>
@@ -998,7 +1014,8 @@ function renderClasificacion(v) {
   const { arr, ownName } = computeStandings();
   const results = [...state.leagueResults].sort((a,b) => num(b.jornada)-num(a.jornada));
   v.innerHTML = `
-    <div class="section-head"><h2>Clasificación</h2><span class="sub">${esc(state.settings.league||"Liga")} · ${esc(state.settings.season||"")}</span></div>
+    <div class="section-head"><h2>Clasificación</h2><span class="sub">${esc(state.settings.league||"Liga")} · ${esc(state.settings.season||"")}</span>
+      <span class="spacer"></span><button class="btn sm admin-only" data-act="teams:open">${icon("plantilla")}Gestionar equipos</button></div>
     <div class="tablewrap" style="margin-bottom:22px">
       <table><thead><tr>
         <th class="n">#</th><th>Equipo</th><th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th>
@@ -1237,6 +1254,8 @@ function playerForm(p) {
       <label class="f">Cuota de temporada (€)<input name="fee" type="number" min="0" step="0.01" value="${p.fee??""}" placeholder="Ej. 60"></label>
       <label class="check ${p.captain?"on":""}" style="align-self:end;margin-bottom:1px"><input type="checkbox" name="captain" ${p.captain?"checked":""}>Es el capitán</label>
     </div>
+    <label class="f">Email del jugador (para vincular su cuenta)<input name="email" type="email" value="${esc(p.email||"")}" placeholder="Ej. dani@correo.com">
+      <span class="hint">Cuando esta persona se registre en la app con este email, se identificará automáticamente como este jugador.</span></label>
     <label class="f">Notas<textarea name="notes" placeholder="Lesiones, características, disponibilidad...">${esc(p.notes||"")}</textarea></label>
   `, { submitLabel: isNew?"Crear jugador":"Guardar cambios", onSubmit: async (fd) => {
     const np = {
@@ -1250,6 +1269,7 @@ function playerForm(p) {
       photo: $("#pf-photo").value,
       fee: fd.get("fee")===""?"":num(fd.get("fee")),
       captain: fd.get("captain")==="on",
+      email: (fd.get("email")||"").trim().toLowerCase(),
       notes: (fd.get("notes")||"").trim()
     };
     if (!np.name) { toast("Escribe el nombre del jugador"); return; }
@@ -1281,6 +1301,8 @@ function playerDetail(p) {
       ${pdCell("Pierna",p.foot||"—",true)}${pdCell("Edad",age!=null?age+" años":"—",true)}${pdCell("Altura",p.height?p.height+" cm":"—",true)}
       ${num(p.fee)>0?pdCell("Cuota",money(paidFor(p.id))+" / "+money(p.fee),true):""}
     </div>
+    ${p.email && isAdmin() ? `<div class="hint"><b>Cuenta vinculada:</b> ${esc(p.email)}</div>` : ""}
+    ${linkedPlayer()?.id === p.id ? `<div class="banner" style="margin:0"><b>◉ Ésta es tu ficha</b></div>` : ""}
     ${p.notes?`<div><div class="eyebrow" style="margin-bottom:6px">Notas</div><p style="font-size:14px;color:var(--text-dim)">${esc(p.notes)}</p></div>`:""}
   `, {
     hideSubmit: !isAdmin(),
@@ -1426,6 +1448,58 @@ function lrForm(r) {
 }
 
 /* ============================================================
+   Teams management (equipos de la liga)
+   ============================================================ */
+function teamsForm() {
+  if (!requireAdmin()) return;
+  const own = (state.settings.teamName||"").trim();
+  const teams = [...(state.settings.teams||[])];
+  const auto = new Set();
+  state.matches.forEach(m => { const n=(m.opponent||"").trim(); if (n && n.toLowerCase()!==own.toLowerCase()) auto.add(n); });
+  state.leagueResults.forEach(r => {
+    [r.home, r.away].forEach(n => { n=(n||"").trim(); if (n && n.toLowerCase()!==own.toLowerCase()) auto.add(n); });
+  });
+  const autoList = [...auto].filter(n => !teams.some(t => t.toLowerCase()===n.toLowerCase())).sort();
+
+  openModal("Equipos de la liga", `
+    <p class="hint">Añade aquí <b>todos los equipos que participan en la liga</b>. Aparecerán en la clasificación aunque todavía no hayan jugado ningún partido. Los partidos entre ellos se meten desde <b>Añadir resultado</b>.</p>
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px">Tu equipo</div>
+      <div class="check on" style="cursor:default"><span>${esc(own)||"(sin nombre)"}</span></div>
+    </div>
+    <div>
+      <div class="section-head" style="margin:0 0 8px"><span class="eyebrow">Equipos registrados</span><span class="spacer"></span>
+        <button type="button" class="btn ghost sm" data-act="teams:addrow">${icon("plus")}Añadir</button></div>
+      <div id="teams-list" style="display:flex;flex-direction:column;gap:8px">
+        ${teams.length ? teams.map(t => teamRow(t)).join("") : `<p class="hint" data-empty>Aún no has añadido ningún equipo rival.</p>`}
+      </div>
+    </div>
+    ${autoList.length ? `<div>
+      <div class="eyebrow" style="margin-bottom:8px">Detectados automáticamente</div>
+      <p class="hint" style="margin-bottom:8px">Estos equipos aparecen en tus partidos o resultados y se añaden a la lista con un clic:</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${autoList.map(n => `<button type="button" class="btn ghost sm" data-act="teams:autoadd" data-name="${esc(n)}">${icon("plus")}${esc(n)}</button>`).join("")}
+      </div>
+    </div>` : ""}
+  `, { submitLabel: "Guardar", wide:true, onSubmit: async (fd, form) => {
+    const names = [...form.querySelectorAll("[name=team_name]")]
+      .map(i => i.value.trim())
+      .filter(n => n && n.toLowerCase() !== own.toLowerCase());
+    const seen = new Set(); const unique = [];
+    names.forEach(n => { const k=n.toLowerCase(); if (!seen.has(k)) { seen.add(k); unique.push(n); } });
+    const ns = { ...state.settings, teams: unique };
+    const ok = await saveSettings(ns);
+    if (ok) { closeModal(); toast("Equipos guardados", true); render(); }
+  }});
+}
+function teamRow(name) {
+  return `<div class="drow" data-row="team" style="grid-template-columns:1fr 34px">
+    <input name="team_name" value="${esc(name||"")}" placeholder="Nombre del equipo">
+    <button type="button" class="icon-btn" data-act="teams:delrow">✕</button>
+  </div>`;
+}
+
+/* ============================================================
    Transaction form
    ============================================================ */
 function txForm(t, preset) {
@@ -1553,7 +1627,7 @@ function renderAuthModal() {
     </div>
     <label class="f">Email<input name="email" type="email" required autocomplete="email" placeholder="tu@correo.com"></label>
     ${isReset ? "" : `<label class="f">Contraseña<input name="password" type="password" required autocomplete="${isLogin?"current-password":"new-password"}" minlength="8" placeholder="Mínimo 8 caracteres"></label>`}
-    ${isRegister ? `<p class="hint">Recibirás un email de confirmación. Sin confirmar el email no podrás entrar.</p>` : ""}
+    ${isRegister ? `<p class="hint">Recibirás un email de confirmación. Sin confirmar el email no podrás entrar. Si quieres estar vinculado como jugador del equipo, usa el mismo email que el admin ha puesto en tu ficha.</p>` : ""}
     ${isLogin ? `<p class="hint" style="text-align:right"><button type="button" class="btn ghost sm" data-act="auth:tab" data-tab="reset" style="padding:0">¿Olvidaste la contraseña?</button></p>` : ""}
     ${isReset ? `<p class="hint">Te enviaremos un enlace por email para elegir una nueva contraseña.</p>` : ""}
   `;
@@ -1697,6 +1771,25 @@ document.addEventListener("click", async e => {
     }
 
     case "share:copy": copyText(t.dataset.url); break;
+
+    case "teams:open": teamsForm(); break;
+    case "teams:addrow": {
+      const box = $("#teams-list"); const em = box.querySelector("[data-empty]"); if (em) em.remove();
+      box.insertAdjacentHTML("beforeend", teamRow(""));
+      const inputs = box.querySelectorAll("[name=team_name]"); inputs[inputs.length-1]?.focus();
+      break;
+    }
+    case "teams:delrow": {
+      const row = t.closest(".drow"); const box = row.parentElement; row.remove();
+      if (!box.children.length) box.innerHTML = `<p class="hint" data-empty>Aún no has añadido ningún equipo rival.</p>`;
+      break;
+    }
+    case "teams:autoadd": {
+      const box = $("#teams-list"); const em = box.querySelector("[data-empty]"); if (em) em.remove();
+      box.insertAdjacentHTML("beforeend", teamRow(t.dataset.name));
+      t.style.display = "none";
+      break;
+    }
   }
   if (t.hasAttribute("data-modal-back") && e.target === t) closeModal();
 });
