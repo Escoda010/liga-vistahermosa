@@ -720,6 +720,51 @@ function teamRecord(comp) {
 }
 
 function paidFor(pid) { return state.finance.transactions.filter(t => t.type==="income" && t.category==="Cuota" && t.playerId===pid).reduce((s,t)=>s+num(t.amount),0); }
+function paidBy(collectionId, playerId) {
+  return state.finance.transactions.find(t => t.collectionId === collectionId && t.playerId === playerId);
+}
+async function togglePayment(collectionId, playerId) {
+  if (!requireAdmin()) return;
+  const c = (state.settings.collections||[]).find(x => x.id === collectionId); if (!c) return;
+  const p = playerById(playerId); if (!p) return;
+  const existing = paidBy(collectionId, playerId);
+  if (existing) {
+    await deleteEntity("transactions", existing.id, state.finance.transactions, "Pago revocado: "+existing.concept);
+  } else {
+    const tx = {
+      type: "income", category: "Cuota",
+      concept: c.concept + " — " + p.name,
+      amount: num(c.amount),
+      date: c.date || todayISO(),
+      playerId, collectionId
+    };
+    await saveEntity("transactions", tx, state.finance.transactions, "tx");
+  }
+  render();
+}
+async function saveCollection(c) {
+  if (!requireAdmin()) return null;
+  const cs = [...(state.settings.collections||[])];
+  const id = c.id || genId();
+  const nc = { ...c, id };
+  const i = cs.findIndex(x => x.id === id);
+  if (i >= 0) cs[i] = nc; else cs.push(nc);
+  const ok = await saveSettings({ ...state.settings, collections: cs });
+  return ok ? nc : null;
+}
+async function deleteCollection(id) {
+  if (!requireAdmin()) return false;
+  const related = state.finance.transactions.filter(t => t.collectionId === id);
+  for (const t of related) {
+    await sb.from("transactions").delete().eq("id", t.id);
+    const i = state.finance.transactions.findIndex(x => x.id === t.id);
+    if (i >= 0) state.finance.transactions.splice(i, 1);
+  }
+  const cs = (state.settings.collections||[]).filter(x => x.id !== id);
+  const ok = await saveSettings({ ...state.settings, collections: cs });
+  if (ok) logChange("app_config", null, "delete", "Cobro eliminado ("+related.length+" pagos revertidos)");
+  return ok;
+}
 function financeStats() {
   let inc=0, exp=0;
   state.finance.transactions.forEach(t => { if (t.type==="income") inc+=num(t.amount); else exp+=num(t.amount); });
@@ -1163,9 +1208,15 @@ function renderFinanzas(v) {
       ${statTile("Gastos", money(f.exp), "Material, arbitrajes...", "trash")}
       ${statTile("Pendiente de cobro", money(f.pending), f.pending>0?"Cuotas sin pagar":"Todo al día", "clock")}
     </div>
+    <div class="card pad" style="margin-bottom:16px">
+      <div class="section-head"><h2>Cobros</h2><span class="sub">Pagos parciales o extraordinarios</span>
+        <span class="spacer"></span><button class="btn primary sm admin-only" data-act="col:new">${icon("plus")}Nuevo cobro</button></div>
+      ${(state.settings.collections||[]).length ? `<div class="grid" style="gap:12px">${(state.settings.collections||[]).map(collectionCard).join("")}</div>`
+        : `<p class="hint">Aún no hay cobros creados. ${isAdmin()?`Pulsa "Nuevo cobro" para crear uno (ej. Fianza 11,11€, cuota noviembre 15€...) y marcar quién va pagando.`:""}</p>`}
+    </div>
     ${state.players.length ? `
     <div class="card pad" style="margin-bottom:16px">
-      <div class="section-head"><h2>Cuotas de jugadores</h2><span class="sub">${isAdmin()?"Controla quién ha pagado":"Estado de pagos"}</span></div>
+      <div class="section-head"><h2>Cuota anual del jugador</h2><span class="sub">Total acumulado por jugador (todos los cobros suman aquí)</span></div>
       ${withFees.length ? `<div class="tablewrap"><table><thead><tr><th>Jugador</th><th class="n">Cuota</th><th class="n">Pagado</th><th class="n">Pendiente</th><th class="n">Estado</th></tr></thead><tbody>
         ${withFees.map(p => { const fee=num(p.fee), paid=paidFor(p.id), pend=Math.max(0,fee-paid);
           return `<tr><td><div class="teamcell"><span class="mini-crest">${p.number||esc(initials(p.name))}</span>${esc(p.name)}</div></td>
@@ -1182,6 +1233,81 @@ function renderFinanzas(v) {
            <p>${isAdmin()?"Registra ingresos (cuotas, patrocinios) y gastos (equipación, arbitrajes, inscripción...).":"El admin todavía no ha registrado movimientos."}</p>
            <button class="btn primary admin-only" data-act="tx:new" style="margin:0 auto">${icon("plus")}Nuevo movimiento</button></div>`}
     </div>`;
+}
+
+function collectionCard(c) {
+  const players = state.players.filter(p => (c.playerIds||[]).includes(p.id));
+  const paid = players.filter(p => paidBy(c.id, p.id));
+  const total = players.length * num(c.amount);
+  const collected = paid.length * num(c.amount);
+  const pct = total ? Math.round(collected/total*100) : 0;
+  return `<div style="border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;background:var(--surface-2)">
+    <div class="section-head" style="margin-bottom:10px">
+      <div><b style="font-size:15px">${esc(c.concept)}</b><div class="hint" style="margin-top:2px">${money(c.amount)} por jugador${c.date?" · "+fmtDate(c.date):""}</div></div>
+      <span class="spacer"></span>
+      <span class="tag ${paid.length===players.length && players.length?"home":"grey"}">${paid.length}/${players.length} pagados</span>
+      <button class="btn ghost sm admin-only" data-act="col:edit" data-id="${c.id}" title="Editar">${icon("edit")}</button>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:var(--win);transition:width .3s"></div>
+      </div>
+      <div class="hint" style="margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span>Recaudado: <b style="color:var(--win)">${money(collected)}</b> de ${money(total)}</span>
+        <span>Pendiente: <b style="color:${total-collected>0?"var(--loss)":"var(--text-faint)"}">${money(total-collected)}</b></span>
+      </div>
+    </div>
+    ${players.length ? `<div class="checks">${players.map(p => {
+      const has = !!paidBy(c.id, p.id);
+      return `<label class="check ${has?"on":""}" ${!isAdmin()?"style='cursor:default;opacity:.9'":""}>
+        <input type="checkbox" ${has?"checked":""} ${isAdmin()?"":"disabled"} data-toggle-col="${c.id}" data-toggle-pid="${p.id}">
+        ${esc(p.name)}
+      </label>`;
+    }).join("")}</div>` : `<p class="hint">Ningún jugador incluido en este cobro.</p>`}
+  </div>`;
+}
+
+function collectionForm(c) {
+  if (!requireAdmin()) return;
+  const isNew = !c;
+  c = c || { concept:"", amount:"", date:todayISO(), playerIds: state.players.map(p => p.id) };
+  const allPlayers = state.players;
+  openModal(isNew ? "Nuevo cobro" : "Editar cobro", `
+    <input type="hidden" name="id" value="${c.id||""}">
+    <label class="f">Concepto<input name="concept" value="${esc(c.concept||"")}" required placeholder="Ej. Fianza, Cuota noviembre, Camiseta..."></label>
+    <div class="frow c2">
+      <label class="f">Importe por jugador (€)<input name="amount" type="number" min="0" step="0.01" value="${c.amount??""}" required placeholder="Ej. 11.11"></label>
+      <label class="f">Fecha<input name="date" type="date" value="${esc(c.date||todayISO())}"></label>
+    </div>
+    <div>
+      <div class="section-head" style="margin:0 0 8px"><span class="eyebrow">Jugadores incluidos (${allPlayers.length})</span><span class="spacer"></span>
+        <button type="button" class="btn ghost sm" data-act="col:all">Todos</button>
+        <button type="button" class="btn ghost sm" data-act="col:none">Ninguno</button>
+      </div>
+      ${allPlayers.length ? `<div class="checks" id="col-players">${allPlayers.map(p => `
+        <label class="check ${(c.playerIds||[]).includes(p.id)?"on":""}"><input type="checkbox" name="col_pid" value="${p.id}" ${(c.playerIds||[]).includes(p.id)?"checked":""}>${esc(p.name)}</label>
+      `).join("")}</div>` : `<p class="hint">Añade jugadores en la Plantilla primero.</p>`}
+    </div>
+    ${!isNew ? `<p class="hint">Si cambias el importe, los pagos ya registrados <b>mantienen su importe original</b>. Sólo los pagos nuevos usarán el importe nuevo.</p>` : ""}
+  `, {
+    wide: true,
+    submitLabel: isNew ? "Crear cobro" : "Guardar cambios",
+    extra: isNew ? "" : `<button type="button" class="btn danger" data-act="col:del" data-id="${c.id}">${icon("trash")}Eliminar cobro</button>`,
+    onSubmit: async (fd, form) => {
+      const playerIds = [...form.querySelectorAll('[name=col_pid]:checked')].map(cb => cb.value);
+      const nc = {
+        id: fd.get("id") || undefined,
+        concept: (fd.get("concept")||"").trim(),
+        amount: num(fd.get("amount")),
+        date: fd.get("date") || todayISO(),
+        playerIds
+      };
+      if (!nc.concept) { toast("Escribe el concepto"); return; }
+      if (!(nc.amount > 0)) { toast("Indica un importe válido"); return; }
+      const saved = await saveCollection(nc);
+      if (saved) { closeModal(); toast("Cobro guardado", true); render(); }
+    }
+  });
 }
 
 function txRow(t) {
@@ -1790,6 +1916,26 @@ document.addEventListener("click", async e => {
       t.style.display = "none";
       break;
     }
+
+    case "col:new": collectionForm(null); break;
+    case "col:edit": collectionForm((state.settings.collections||[]).find(x => x.id===id)); break;
+    case "col:del": {
+      const c = (state.settings.collections||[]).find(x => x.id===id);
+      const paidCount = state.finance.transactions.filter(x => x.collectionId===id).length;
+      confirmModal("Eliminar cobro", `¿Eliminar el cobro <b>${esc(c?.concept||"")}</b>?${paidCount>0?` Se borrarán también los <b>${paidCount} pagos</b> ya registrados de este cobro.`:""}`, async () => {
+        const ok = await deleteCollection(id);
+        if (ok) { closeModal(); toast("Cobro eliminado"); render(); }
+      });
+      break;
+    }
+    case "col:all": {
+      $("#col-players")?.querySelectorAll("input[name=col_pid]").forEach(cb => { cb.checked = true; cb.closest(".check").classList.add("on"); });
+      break;
+    }
+    case "col:none": {
+      $("#col-players")?.querySelectorAll("input[name=col_pid]").forEach(cb => { cb.checked = false; cb.closest(".check").classList.remove("on"); });
+      break;
+    }
   }
   if (t.hasAttribute("data-modal-back") && e.target === t) closeModal();
 });
@@ -1815,6 +1961,12 @@ document.addEventListener("change", async e => {
   }
   const chk = e.target.closest(".check");
   if (chk && e.target.type === "checkbox") chk.classList.toggle("on", e.target.checked);
+
+  if (e.target.dataset && e.target.dataset.toggleCol) {
+    const cid = e.target.dataset.toggleCol;
+    const pid = e.target.dataset.togglePid;
+    await togglePayment(cid, pid);
+  }
 });
 
 document.addEventListener("submit", async e => {
